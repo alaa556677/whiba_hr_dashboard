@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'payslip' => 'قسيمة الراتب',
+    'employee' => 'الموظف',
+    'employee_code' => 'الرقم الوظيفي',
+    'job_title' => 'المسمى الوظيفي',
+    'pay_date' => 'تاريخ الصرف',
+    'payment_method' => 'طريقة الصرف',
+    'earnings' => 'الاستحقاقات',
+    'deductions' => 'الاستقطاعات',
+    'earnings_total' => 'إجمالي الاستحقاقات',
+    'deductions_total' => 'إجمالي الاستقطاعات',
+    'no_deductions' => 'لا توجد استقطاعات',
+    'net_salary' => 'صافي الراتب',
+    'generated_at' => 'تاريخ الإصدار :date',
+    'certificate' => 'شهادة عمل',
+    'reference' => 'مرجع رقم :number',
+    'addressed' => ['bank' => 'السادة / البنك', 'embassy' => 'السادة / السفارة', 'government' => 'السادة / الجهة الحكومية', 'to_whom_it_may_concern' => 'إلى من يهمه الأمر'],
+    'certify' => 'تشهد :company بأن السيد/ :name (الرقم الوظيفي :code) يعمل لديها بوظيفة :job بإدارة :department منذ :date.',
+    'salary_line' => 'ويتقاضى راتبًا شهريًا إجماليًا قدره :amount :currency.',
+    'issued_on_request' => 'وقد أعطيت له هذه الشهادة بناءً على طلبه دون أدنى مسؤولية على الشركة.',
+    'hr_department' => 'إدارة الموارد البشرية',
+    'copies' => 'عدد النسخ: :count',
+];

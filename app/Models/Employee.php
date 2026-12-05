@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\EmployeeStatus;
+use App\Enums\LoanStatus;
+use App\Enums\PaymentMethod;
+use App\Models\Concerns\LogsChanges;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
+
+/**
+ * An employee of the company. Employees use the mobile app only and log in
+ * with Sanctum bearer tokens; they are created by admins (no registration).
+ */
+#[Fillable([
+    'employee_code', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'must_change_password', 'avatar',
+    'job_title_id', 'department_id', 'manager_id', 'hire_date', 'shift_id', 'status', 'basic_salary', 'allowances',
+    'payment_method', 'bank_name', 'bank_account_last4', 'national_id', 'national_id_expires_at', 'insured_wage',
+    'language', 'notifications_enabled', 'fcm_token', 'last_login_at',
+])]
+#[Hidden(['password', 'remember_token', 'fcm_token', 'national_id'])]
+class Employee extends Authenticatable
+{
+    use HasApiTokens, HasFactory, LogsChanges, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'hire_date' => 'date',
+            'status' => EmployeeStatus::class,
+            'basic_salary' => 'decimal:2',
+            'allowances' => 'array',
+            'payment_method' => PaymentMethod::class,
+            'national_id_expires_at' => 'date',
+            'insured_wage' => 'decimal:2',
+            'notifications_enabled' => 'boolean',
+            'last_login_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<JobTitle, $this>
+     */
+    public function jobTitle(): BelongsTo
+    {
+        return $this->belongsTo(JobTitle::class);
+    }
+
+    /**
+     * @return BelongsTo<Department, $this>
+     */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    /**
+     * @return BelongsTo<Employee, $this>
+     */
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'manager_id');
+    }
+
+    /**
+     * @return HasMany<Employee, $this>
+     */
+    public function team(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'manager_id');
+    }
+
+    /**
+     * @return BelongsTo<Shift, $this>
+     */
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    /**
+     * Sites this employee may scan at. None means every site.
+     *
+     * @return BelongsToMany<AttendanceSite, $this>
+     */
+    public function sites(): BelongsToMany
+    {
+        return $this->belongsToMany(AttendanceSite::class, 'employee_site');
+    }
+
+    /**
+     * The dashboard user linked to this employee (managers).
+     *
+     * @return HasOne<User, $this>
+     */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceRecord, $this>
+     */
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceScan, $this>
+     */
+    public function attendanceScans(): HasMany
+    {
+        return $this->hasMany(AttendanceScan::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeRequest, $this>
+     */
+    public function requests(): HasMany
+    {
+        return $this->hasMany(EmployeeRequest::class);
+    }
+
+    /**
+     * @return HasMany<LeaveBalance, $this>
+     */
+    public function leaveBalances(): HasMany
+    {
+        return $this->hasMany(LeaveBalance::class);
+    }
+
+    /**
+     * @return HasMany<Payslip, $this>
+     */
+    public function payslips(): HasMany
+    {
+        return $this->hasMany(Payslip::class);
+    }
+
+    /**
+     * @return HasMany<Incentive, $this>
+     */
+    public function incentives(): HasMany
+    {
+        return $this->hasMany(Incentive::class);
+    }
+
+    /**
+     * @return HasMany<Deduction, $this>
+     */
+    public function deductions(): HasMany
+    {
+        return $this->hasMany(Deduction::class);
+    }
+
+    /**
+     * @return HasMany<Loan, $this>
+     */
+    public function loans(): HasMany
+    {
+        return $this->hasMany(Loan::class);
+    }
+
+    /**
+     * @return HasOne<Loan, $this>
+     */
+    public function activeLoan(): HasOne
+    {
+        return $this->hasOne(Loan::class)->where('status', LoanStatus::Active)->latestOfMany();
+    }
+
+    /**
+     * @return HasMany<EmployeeDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(EmployeeDocument::class);
+    }
+
+    /**
+     * @return HasMany<EmployeeNotification, $this>
+     */
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(EmployeeNotification::class);
+    }
+
+    /**
+     * @param  Builder<Employee>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', EmployeeStatus::Active);
+    }
+
+    /**
+     * Usernames are stored in lower case so the login is case-insensitive.
+     */
+    protected function username(): Attribute
+    {
+        return Attribute::set(fn (?string $value): ?string => filled($value) ? mb_strtolower(trim($value)) : null);
+    }
+
+    protected function fullName(): Attribute
+    {
+        return Attribute::get(fn (): string => trim("{$this->first_name} {$this->last_name}"));
+    }
+
+    protected function initials(): Attribute
+    {
+        return Attribute::get(function (): string {
+            $first = mb_substr((string) $this->first_name, 0, 1);
+            $last = mb_substr((string) $this->last_name, 0, 1);
+
+            return mb_strtoupper($first.($last !== '' ? ' '.$last : ''));
+        });
+    }
+
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::get(fn (): ?string => $this->avatar ? Storage::disk('public')->url($this->avatar) : null);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === EmployeeStatus::Active;
+    }
+
+    /**
+     * Allowances as a normalized list: code, name_ar, name_en, amount.
+     *
+     * @return list<array{code: string, name_ar: string, name_en: string, amount: float}>
+     */
+    public function allowanceItems(): array
+    {
+        return collect($this->allowances ?? [])
+            ->filter(fn ($item): bool => is_array($item) && (float) ($item['amount'] ?? 0) > 0)
+            ->map(fn (array $item): array => [
+                'code' => (string) ($item['code'] ?? 'allowance'),
+                'name_ar' => (string) ($item['name_ar'] ?? $item['name_en'] ?? 'بدل'),
+                'name_en' => (string) ($item['name_en'] ?? $item['name_ar'] ?? 'Allowance'),
+                'amount' => round((float) $item['amount'], 2),
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function allowancesTotal(): float
+    {
+        return round(array_sum(array_column($this->allowanceItems(), 'amount')), 2);
+    }
+
+    /**
+     * The sites this employee may use: the assigned ones, or every active site when none are assigned.
+     *
+     * @return Builder<AttendanceSite>
+     */
+    public function allowedSitesQuery(): Builder
+    {
+        $siteIds = $this->sites()->pluck('attendance_sites.id');
+
+        return AttendanceSite::query()
+            ->active()
+            ->when($siteIds->isNotEmpty(), fn (Builder $query) => $query->whereIn('id', $siteIds));
+    }
+
+    public function canUseSite(AttendanceSite $site): bool
+    {
+        $siteIds = $this->sites()->pluck('attendance_sites.id');
+
+        return $siteIds->isEmpty() || $siteIds->contains($site->id);
+    }
+
+    /**
+     * Revoke every API token (log out of all devices).
+     */
+    public function revokeAllTokens(): void
+    {
+        $this->tokens()->delete();
+    }
+}

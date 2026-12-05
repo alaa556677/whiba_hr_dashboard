@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Resources\Api;
+
+use App\Models\PublicHoliday;
+use App\Support\Format;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin PublicHoliday
+ */
+class HolidayResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'date' => Format::date($this->date),
+            'day_name' => Format::dayName($this->date),
+            'note' => $this->translated('description') ?: __('api.not_deducted'),
+        ];
+    }
+}

@@ -1,0 +1,305 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Enums\EmployeeStatus;
+use App\Enums\PaymentMethod;
+use App\Filament\Resources\EmployeeResource\Pages;
+use App\Filament\Resources\EmployeeResource\RelationManagers;
+use App\Filament\Support\Exports;
+use App\Models\AttendanceSite;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\JobTitle;
+use App\Models\Shift;
+use App\Services\Employees\EmployeeAccountService;
+use Filament\Forms\Components\Actions\Action as FormAction;
+use Filament\Forms\Components\Component;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Tabs;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Form;
+use Filament\Forms\Set;
+use Filament\Notifications\Notification;
+use Filament\Tables;
+use Filament\Tables\Actions\Action;
+use Filament\Tables\Actions\ActionGroup;
+use Filament\Tables\Actions\BulkAction;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+/**
+ * Employees (spec 7.2): personal / job / salary tabs, account actions and
+ * leave balances, documents, advances, attendance and requests on the profile.
+ */
+class EmployeeResource extends BaseResource
+{
+    protected static ?string $model = Employee::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-users';
+
+    protected static ?int $navigationSort = 10;
+
+    protected static string $labelKey = 'Employee';
+
+    protected static string $pluralLabelKey = 'Employees';
+
+    protected static ?string $groupKey = 'Organization';
+
+    protected static ?string $recordTitleAttribute = 'first_name';
+
+    public static function getGlobalSearchResultTitle(Model $record): string
+    {
+        return "{$record->full_name} · {$record->employee_code}";
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['first_name', 'last_name', 'employee_code', 'username', 'phone', 'email'];
+    }
+
+    public static function form(Form $form): Form
+    {
+        return $form->schema([
+            Tabs::make('employee')->columnSpanFull()->persistTabInQueryString()->tabs([
+                Tabs\Tab::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema([
+                    TextInput::make('first_name')->label(__('First name'))->required()->maxLength(100),
+                    TextInput::make('last_name')->label(__('Last name'))->required()->maxLength(100),
+                    TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true)->requiredWithout('email'),
+                    TextInput::make('email')->label(__('Email'))->email()->maxLength(150)->unique(ignoreRecord: true),
+                    TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
+                    DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
+                    Select::make('language')->label(__('App language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required(),
+                    FileUpload::make('avatar')->label(__('Photo'))->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048),
+                ]),
+                Tabs\Tab::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(static::accountFields()),
+                Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema([
+                    TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
+                    Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required(),
+                    Select::make('department_id')->label(__('Department'))
+                        ->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())
+                        ->searchable()->live(),
+                    Select::make('job_title_id')->label(__('Job title'))
+                        ->options(fn (): array => JobTitle::query()->pluck(JobTitle::localizedColumn(), 'id')->all())
+                        ->searchable(),
+                    Select::make('manager_id')->label(__('Direct manager'))
+                        ->relationship('manager', 'first_name', fn (Builder $query, ?Employee $record) => $query->when($record, fn ($query) => $query->whereKeyNot($record->id)))
+                        ->getOptionLabelFromRecordUsing(fn (Employee $record): string => "{$record->full_name} · {$record->employee_code}")
+                        ->searchable(['first_name', 'last_name', 'employee_code']),
+                    DatePicker::make('hire_date')->label(__('Hire date')),
+                    Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
+                    Select::make('sites')->label(__('Attendance sites'))
+                        ->helperText(__('Leave empty to allow every active site.'))
+                        ->relationship('sites', AttendanceSite::localizedColumn('name'))
+                        ->multiple()->preload(),
+                ]),
+                Tabs\Tab::make(__('Salary'))->icon('heroicon-o-banknotes')->columns(2)
+                    ->visible(fn (): bool => auth()->user()->can('payroll.view') || auth()->user()->can('employees.update'))
+                    ->schema([
+                        TextInput::make('basic_salary')->label(__('Basic salary'))->numeric()->minValue(0)->default(0)->required(),
+                        TextInput::make('insured_wage')->label(__('Insured wage'))->numeric()->minValue(0)->default(0)
+                            ->helperText(__('Social insurance is calculated on this amount.')),
+                        Repeater::make('allowances')->label(__('Allowances'))->columnSpanFull()->columns(4)
+                            ->schema([
+                                TextInput::make('code')->label(__('Code'))->required()->default('allowance'),
+                                TextInput::make('name_ar')->label(__('Name (Arabic)'))->required(),
+                                TextInput::make('name_en')->label(__('Name (English)'))->required(),
+                                TextInput::make('amount')->label(__('Amount'))->numeric()->minValue(0)->required(),
+                            ])
+                            ->defaultItems(0)->reorderable(false)->addActionLabel(__('Add allowance')),
+                        Select::make('payment_method')->label(__('Payment method'))->options(PaymentMethod::options())->default(PaymentMethod::BankTransfer->value)->required(),
+                        TextInput::make('bank_name')->label(__('Bank name'))->maxLength(100),
+                        TextInput::make('bank_account_last4')->label(__('Account last 4 digits'))->maxLength(4)->regex('/^\d{4}$/'),
+                    ]),
+            ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                ImageColumn::make('avatar_url')->label('')->circular()->size(36),
+                TextColumn::make('first_name')->label(__('Name'))
+                    ->formatStateUsing(fn (Employee $record): string => $record->full_name)
+                    ->description(fn (Employee $record): string => "{$record->employee_code} · @{$record->username}")
+                    ->searchable(['first_name', 'last_name', 'employee_code', 'username'])->sortable(),
+                TextColumn::make('jobTitle.'.JobTitle::localizedColumn())->label(__('Job title'))->toggleable(),
+                TextColumn::make('department.'.Department::localizedColumn())->label(__('Department'))->sortable(),
+                TextColumn::make('phone')->label(__('Phone'))->searchable()->toggleable()
+                    ->extraAttributes(['class' => 'whiba-ltr']),
+                TextColumn::make('email')->label(__('Email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('shift.name')->label(__('Shift'))->toggleable(),
+                TextColumn::make('hire_date')->label(__('Hire date'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('basic_salary')->label(__('Basic salary'))->numeric(2)->sortable()->toggleable(isToggledHiddenByDefault: true)
+                    ->visible(fn (): bool => auth()->user()->can('payroll.view')),
+                TextColumn::make('status')->label(__('Status'))->badge()->sortable(),
+                TextColumn::make('last_login_at')->label(__('Last login'))->since()->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('first_name')
+            ->filters([
+                SelectFilter::make('status')->label(__('Status'))->options(EmployeeStatus::options()),
+                SelectFilter::make('department_id')->label(__('Department'))->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all()),
+                SelectFilter::make('job_title_id')->label(__('Job title'))->options(fn (): array => JobTitle::query()->pluck(JobTitle::localizedColumn(), 'id')->all()),
+                SelectFilter::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
+                TrashedFilter::make(),
+            ])
+            ->headerActions([
+                Exports::header(Employee::class, 'employees'),
+            ])
+            ->actions([
+                Tables\Actions\ViewAction::make(),
+                Tables\Actions\EditAction::make(),
+                ActionGroup::make(static::accountActions()),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    BulkAction::make('assign_shift')->label(__('Assign shift'))->icon('heroicon-o-clock')
+                        ->visible(fn (): bool => auth()->user()->can('employees.update'))
+                        ->form([Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all())->required()])
+                        ->action(function (Collection $records, array $data): void {
+                            Employee::query()->whereKey($records->modelKeys())->update(['shift_id' => $data['shift_id']]);
+                            Notification::make()->success()->title(__('Shift assigned to :count employees', ['count' => $records->count()]))->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('assign_department')->label(__('Move to department'))->icon('heroicon-o-building-office-2')
+                        ->visible(fn (): bool => auth()->user()->can('employees.update'))
+                        ->form([Select::make('department_id')->label(__('Department'))->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())->required()])
+                        ->action(fn (Collection $records, array $data) => Employee::query()->whereKey($records->modelKeys())->update(['department_id' => $data['department_id']]))
+                        ->deselectRecordsAfterCompletion(),
+                    Exports::bulk(Employee::class, 'employees'),
+                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\RestoreBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    /**
+     * The app login the admin sets: username and password (spec 4.1). On edit an empty
+     * password keeps the current one.
+     *
+     * @return list<Component>
+     */
+    public static function accountFields(): array
+    {
+        return [
+            TextInput::make('username')->label(__('Username'))
+                ->helperText(__('The employee logs in to the app with this username (or the email or phone).'))
+                ->required()->minLength(3)->maxLength(50)
+                ->regex('/^[A-Za-z0-9._-]+$/')
+                ->validationMessages(['regex' => __('Use English letters, numbers, dots, dashes or underscores only.')])
+                ->unique(ignoreRecord: true)
+                ->prefixIcon('heroicon-o-at-symbol')
+                ->autocomplete('off'),
+            TextInput::make('password')
+                ->label(fn (string $operation): string => $operation === 'create' ? __('Password') : __('New password'))
+                ->helperText(fn (string $operation): string => $operation === 'create'
+                    ? __('At least 8 characters with an uppercase letter and a number.')
+                    : __('Leave empty to keep the current password. Changing it logs the employee out of every device.'))
+                ->password()->revealable()
+                ->required(fn (string $operation): bool => $operation === 'create')
+                ->minLength(8)->maxLength(100)
+                ->rule('regex:/[A-Z]/')->rule('regex:/[0-9]/')
+                ->validationMessages(['regex' => __('validation.password_rules')])
+                ->dehydrated(fn (?string $state): bool => filled($state))
+                ->autocomplete('new-password')
+                ->suffixAction(FormAction::make('generate_password')
+                    ->icon('heroicon-o-sparkles')
+                    ->tooltip(__('Generate a password'))
+                    ->action(fn (Set $set) => $set('password', app(EmployeeAccountService::class)->temporaryPassword()))),
+            Toggle::make('must_change_password')->label(__('Ask to change the password at first login'))
+                ->default(true)->inline(false),
+        ];
+    }
+
+    /**
+     * Account actions shared by the list and the profile header.
+     *
+     * @return list<Action|\Filament\Actions\Action>
+     */
+    public static function accountActions(string $actionClass = Action::class): array
+    {
+        $canUpdate = fn (Employee $record): bool => auth()->user()->can('update', $record);
+
+        return [
+            $actionClass::make('reset_password')->label(__('Reset password'))->icon('heroicon-o-key')
+                ->visible($canUpdate)
+                ->form([
+                    TextInput::make('password')->label(__('Temporary password'))->helperText(__('Leave empty to generate one.'))->minLength(8),
+                    Grid::make(2)->schema([
+                        Toggle::make('send_sms')->label(__('Send by SMS'))->default(true),
+                        Toggle::make('send_email')->label(__('Send by email')),
+                    ]),
+                ])
+                ->action(function (Employee $record, array $data): void {
+                    $password = app(EmployeeAccountService::class)->resetPassword($record, $data['password'] ?? null, (bool) $data['send_sms'], (bool) $data['send_email']);
+                    Notification::make()->success()->persistent()
+                        ->title(__('Password reset'))
+                        ->body(__('Temporary password: :password', ['password' => $password]))
+                        ->send();
+                }),
+            $actionClass::make('suspend')->label(__('Suspend account'))->icon('heroicon-o-no-symbol')->color('danger')
+                ->visible(fn (Employee $record): bool => $canUpdate($record) && $record->status === EmployeeStatus::Active)
+                ->requiresConfirmation()
+                ->modalDescription(__('The employee is logged out of every device and cannot use the app.'))
+                ->action(function (Employee $record): void {
+                    app(EmployeeAccountService::class)->suspend($record);
+                    Notification::make()->success()->title(__('Account suspended'))->send();
+                }),
+            $actionClass::make('reactivate')->label(__('Reactivate account'))->icon('heroicon-o-check-circle')->color('success')
+                ->visible(fn (Employee $record): bool => $canUpdate($record) && $record->status !== EmployeeStatus::Active)
+                ->requiresConfirmation()
+                ->action(function (Employee $record): void {
+                    app(EmployeeAccountService::class)->reactivate($record);
+                    Notification::make()->success()->title(__('Account reactivated'))->send();
+                }),
+            $actionClass::make('logout_devices')->label(__('Log out of all devices'))->icon('heroicon-o-device-phone-mobile')
+                ->visible($canUpdate)
+                ->requiresConfirmation()
+                ->action(function (Employee $record): void {
+                    $count = app(EmployeeAccountService::class)->logoutAllDevices($record);
+                    Notification::make()->success()->title(__(':count sessions ended', ['count' => $count]))->send();
+                }),
+        ];
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            RelationManagers\LeaveBalancesRelationManager::class,
+            RelationManagers\DocumentsRelationManager::class,
+            RelationManagers\LoansRelationManager::class,
+            RelationManagers\AttendanceRecordsRelationManager::class,
+            RelationManagers\RequestsRelationManager::class,
+        ];
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['jobTitle', 'department', 'shift'])
+            ->withoutGlobalScopes([SoftDeletingScope::class]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListEmployees::route('/'),
+            'create' => Pages\CreateEmployee::route('/create'),
+            'view' => Pages\ViewEmployee::route('/{record}'),
+            'edit' => Pages\EditEmployee::route('/{record}/edit'),
+        ];
+    }
+}

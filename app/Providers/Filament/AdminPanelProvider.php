@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Filament\Pages\Dashboard;
+use App\Filament\Support\OliveAvatarProvider;
+use App\Http\Middleware\SetDashboardLocale;
+use App\Support\Settings;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Assets\Css;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\MaxWidth;
+use Filament\Support\Facades\FilamentAsset;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Throwable;
+
+/**
+ * The admin dashboard at /admin, themed like the mobile app (spec 3):
+ * white and olive green #435629, Cairo font, large rounded corners.
+ */
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        FilamentAsset::register([
+            Css::make('whiba-theme', resource_path('css/filament/admin/theme.css')),
+        ]);
+
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('admin')
+            ->login()
+            ->brandName(fn (): string => $this->brandName())
+            ->brandLogo(fn (): ?string => $this->logoUrl())
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.ico'))
+            ->font('Cairo')
+            ->darkMode(false)
+            ->defaultAvatarProvider(OliveAvatarProvider::class)
+            ->colors([
+                'primary' => Color::hex('#435629'),
+                'success' => Color::hex('#435629'),
+                'info' => Color::hex('#435629'),
+                'warning' => Color::hex('#6B7F4D'),
+                'danger' => Color::hex('#B42318'),
+                'gray' => Color::hex('#5B6152'),
+            ])
+            ->maxContentWidth(MaxWidth::Full)
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make()->label(fn (): string => __('Organization')),
+                NavigationGroup::make()->label(fn (): string => __('Attendance')),
+                NavigationGroup::make()->label(fn (): string => __('Requests')),
+                NavigationGroup::make()->label(fn (): string => __('Leaves')),
+                NavigationGroup::make()->label(fn (): string => __('Payroll')),
+                NavigationGroup::make()->label(fn (): string => __('Documents & policy')),
+                NavigationGroup::make()->label(fn (): string => __('Administration')),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->pages([
+                Dashboard::class,
+            ])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.language-switch'))
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                SetDashboardLocale::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                VerifyCsrfToken::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+
+    private function brandName(): string
+    {
+        try {
+            return (string) Settings::get('company_name_'.(app()->getLocale() === 'en' ? 'en' : 'ar')).' · '.__('HR');
+        } catch (Throwable) {
+            return config('app.name');
+        }
+    }
+
+    private function logoUrl(): ?string
+    {
+        try {
+            $logo = Settings::get('company_logo');
+
+            return $logo ? Storage::disk('public')->url($logo) : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+}

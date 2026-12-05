@@ -1,0 +1,238 @@
+/*
+ * Whiba HR dashboard theme: white and olive #435629 only (shades of the olive for soft
+ * backgrounds and borders). Red is kept for errors and delete actions.
+ * Filament's palettes come from ->colors() in AdminPanelProvider.
+ */
+:root {
+    --whiba-primary: #435629;
+    --whiba-primary-dark: #34431F;
+    --whiba-primary-mid: #6B7F4D;
+    --whiba-primary-light: #A3B286;
+    --whiba-primary-soft: #EDF1E6;
+    --whiba-warning: #435629;
+    --whiba-warning-soft: #FFFFFF;
+    --whiba-warning-text: #435629;
+    --whiba-warning-dark: #34431F;
+    --whiba-warning-border: #A3B286;
+    --whiba-gold: #FFFFFF;
+    --whiba-danger: #B42318;
+    --whiba-danger-soft: #FBECE9;
+    --whiba-info: #435629;
+    --whiba-info-soft: #EDF1E6;
+    --whiba-whatsapp: #435629;
+    --whiba-whatsapp-soft: #EDF1E6;
+    --whiba-app-bg: #FFFFFF;
+    --whiba-card-bg: #FFFFFF;
+    --whiba-text: #1F2617;
+    --whiba-text-secondary: #5B6152;
+    --whiba-text-hint: #7C8273;
+    --whiba-icon: #A3B286;
+    --whiba-border: #E1E7D8;
+    --whiba-input-border: #CFD8C2;
+    --whiba-divider: #EEF1EA;
+}
+
+/* Page */
+.fi-body:not(.dark) {
+    background-color: var(--whiba-app-bg);
+    color: var(--whiba-text);
+}
+.fi-body { font-family: 'Cairo', sans-serif; }
+.fi-header-heading { font-size: 1.375rem; font-weight: 800; }
+.fi-header-subheading { color: var(--whiba-text-secondary); }
+
+/* Sidebar: white, active item on primarySoft with primary text */
+.fi-body:not(.dark) .fi-sidebar,
+.fi-body:not(.dark) .fi-sidebar-header,
+.fi-body:not(.dark) .fi-topbar > nav {
+    background-color: var(--whiba-card-bg);
+}
+.fi-body:not(.dark) .fi-sidebar { border-inline-end: 1px solid var(--whiba-border); }
+.fi-sidebar-item-button { border-radius: 14px; }
+.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-button {
+    background-color: var(--whiba-primary-soft);
+}
+.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-label,
+.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-icon {
+    color: var(--whiba-primary);
+    font-weight: 700;
+}
+.fi-sidebar-group-label { color: var(--whiba-text-hint); font-weight: 700; }
+
+/* Cards, sections, tables, modals: 20–28px corners, thin warm borders, very light shadows */
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-chart .fi-section,
+.fi-fo-tabs,
+.fi-in-tabs,
+.fi-modal-window,
+.fi-dropdown-panel {
+    border-radius: 24px !important;
+}
+.fi-body:not(.dark) .fi-section,
+.fi-body:not(.dark) .fi-ta-ctn,
+.fi-body:not(.dark) .fi-wi-stats-overview-stat,
+.fi-body:not(.dark) .fi-fo-tabs,
+.fi-body:not(.dark) .fi-in-tabs {
+    --tw-ring-color: var(--whiba-border);
+    box-shadow: 0 1px 2px rgba(26, 26, 24, 0.04);
+}
+.fi-body:not(.dark) .fi-ta-row { border-color: var(--whiba-divider); }
+.fi-body:not(.dark) .fi-ta-header-cell-label { color: var(--whiba-text-secondary); }
+
+/* Buttons 16–22px, inputs 14px, chips fully rounded */
+.fi-btn { border-radius: 18px; font-weight: 700; }
+.fi-icon-btn { border-radius: 14px; }
+.fi-input-wrp,
+.fi-select-input,
+.fi-fo-file-upload .filepond--panel-root { border-radius: 14px !important; }
+.fi-body:not(.dark) .fi-input-wrp { --tw-ring-color: var(--whiba-input-border); }
+.fi-input::placeholder { color: var(--whiba-text-hint); }
+.fi-badge { border-radius: 9999px; font-weight: 600; }
+.fi-tabs { border-radius: 18px; }
+.fi-tabs-item { border-radius: 14px; }
+
+/* Status chips with the app's exact colors */
+.fi-body:not(.dark) .fi-badge.fi-color-warning {
+    background-color: var(--whiba-warning-soft);
+    color: var(--whiba-warning-text);
+    --tw-ring-color: var(--whiba-warning-border);
+}
+.fi-body:not(.dark) .fi-badge.fi-color-gray {
+    background-color: var(--whiba-divider);
+    color: var(--whiba-text-secondary);
+    --tw-ring-color: transparent;
+}
+.fi-body:not(.dark) .fi-badge.fi-color-success,
+.fi-body:not(.dark) .fi-badge.fi-color-primary {
+    background-color: var(--whiba-primary-soft);
+    color: var(--whiba-primary);
+    --tw-ring-color: transparent;
+}
+.fi-body:not(.dark) .fi-badge.fi-color-danger {
+    background-color: var(--whiba-danger-soft);
+    color: var(--whiba-danger);
+    --tw-ring-color: transparent;
+}
+.fi-body:not(.dark) .fi-badge.fi-color-info {
+    background-color: var(--whiba-info-soft);
+    color: var(--whiba-info);
+    --tw-ring-color: transparent;
+}
+
+/* Stats: big numbers 26–34 */
+.fi-wi-stats-overview-stat-value { font-size: 1.875rem; font-weight: 800; }
+.fi-wi-stats-overview-stat-label { color: var(--whiba-text-secondary); font-weight: 600; }
+
+/* The app's "hero" card: solid primary with white text */
+.whiba-hero {
+    background: var(--whiba-primary);
+    color: #FFFFFF;
+    border-radius: 28px;
+    padding: 1.5rem 1.75rem;
+}
+.whiba-hero .whiba-hero-label { opacity: .85; font-size: .875rem; font-weight: 600; }
+.whiba-hero .whiba-hero-value { font-size: 2.125rem; font-weight: 800; line-height: 1.2; }
+.whiba-hero .whiba-hero-meta { opacity: .85; font-size: .8125rem; }
+.whiba-hero .whiba-hero-chip {
+    display: inline-block; border-radius: 9999px; padding: .125rem .75rem;
+    background: rgba(255, 255, 255, .16); font-size: .75rem; font-weight: 700;
+}
+.whiba-gold { color: var(--whiba-gold); }
+.whiba-card {
+    background: var(--whiba-card-bg);
+    border: 1px solid var(--whiba-border);
+    border-radius: 24px;
+    padding: 1.25rem;
+}
+.whiba-warning-box {
+    background: var(--whiba-warning-soft);
+    border: 1px solid var(--whiba-warning-border);
+    color: var(--whiba-warning-dark);
+    border-radius: 20px;
+    padding: 1rem 1.25rem;
+}
+
+/* Language switch */
+.whiba-lang-switch a {
+    border-radius: 9999px; padding: .25rem .75rem; font-size: .8125rem; font-weight: 700;
+    border: 1px solid var(--whiba-border); color: var(--whiba-text-secondary);
+}
+.whiba-lang-switch a.is-active { background: var(--whiba-primary-soft); color: var(--whiba-primary); border-color: transparent; }
+
+/* Leave calendar */
+.whiba-calendar { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .75rem; }
+.whiba-calendar th, .whiba-calendar td { border-bottom: 1px solid var(--whiba-divider); padding: .35rem .25rem; text-align: center; white-space: nowrap; }
+.whiba-calendar td.name { text-align: start; font-weight: 600; position: sticky; inset-inline-start: 0; background: var(--whiba-card-bg); }
+.whiba-calendar td.weekend { background: var(--whiba-app-bg); }
+.whiba-calendar span.leave { display: inline-block; width: 1.5rem; border-radius: 9999px; background: var(--whiba-primary-soft); color: var(--whiba-primary); font-weight: 700; }
+.whiba-calendar span.holiday { display: inline-block; width: 1.5rem; border-radius: 9999px; background: var(--whiba-warning-soft); color: var(--whiba-warning-text); }
+
+/* Badges in custom pages */
+.whiba-badge { display: inline-block; border-radius: 9999px; padding: .125rem .625rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.whiba-badge-success { background: var(--whiba-primary-soft); color: var(--whiba-primary); }
+.whiba-badge-warning { background: var(--whiba-warning-soft); color: var(--whiba-warning-text); }
+.whiba-badge-danger { background: var(--whiba-danger-soft); color: var(--whiba-danger); }
+.whiba-badge-info { background: var(--whiba-info-soft); color: var(--whiba-info); }
+.whiba-badge-gray { background: var(--whiba-divider); color: var(--whiba-text-secondary); }
+
+/* Custom pages layout (Filament's compiled CSS has no arbitrary utilities) */
+.whiba-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1rem; }
+.whiba-toolbar label { display: block; font-size: .75rem; font-weight: 700; color: var(--whiba-text-secondary); margin-bottom: .25rem; }
+.whiba-input { border: 1px solid var(--whiba-input-border); border-radius: 12px; padding: .4rem .75rem; background: #fff; font-size: .875rem; min-width: 10rem; }
+.dark .whiba-input { background: transparent; color: inherit; }
+.whiba-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.whiba-stat { background: var(--whiba-card-bg); border: 1px solid var(--whiba-border); border-radius: 20px; padding: .875rem 1rem; cursor: pointer; text-align: start; }
+.whiba-stat.is-active { border-color: var(--whiba-primary); box-shadow: 0 0 0 1px var(--whiba-primary); }
+.whiba-stat .label { font-size: .8125rem; font-weight: 600; color: var(--whiba-text-secondary); }
+.whiba-stat .value { font-size: 1.75rem; font-weight: 800; color: var(--whiba-text); line-height: 1.2; }
+.whiba-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.whiba-table th { text-align: start; font-size: .75rem; color: var(--whiba-text-secondary); font-weight: 700; padding: .5rem .75rem; border-bottom: 1px solid var(--whiba-border); }
+.whiba-table td { padding: .625rem .75rem; border-bottom: 1px solid var(--whiba-divider); vertical-align: middle; }
+.whiba-muted { color: var(--whiba-text-hint); font-size: .75rem; }
+.whiba-scroll { overflow-x: auto; }
+.whiba-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.whiba-list { list-style: none; margin: 0; padding: 0; }
+.whiba-list li { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--whiba-divider); font-size: .875rem; }
+.whiba-list li:last-child { border-bottom: 0; }
+.dark .whiba-card, .dark .whiba-stat, .dark .whiba-calendar td.name { background: rgb(24 24 27); border-color: rgba(255, 255, 255, .1); }
+.dark .whiba-stat .value { color: #fff; }
+
+/* Topbar and login: white with a thin olive line */
+.fi-body:not(.dark) .fi-topbar > nav { border-bottom: 1px solid var(--whiba-border); box-shadow: none; }
+.fi-body:not(.dark) .fi-simple-layout { background-color: #FFFFFF; }
+.fi-body:not(.dark) .fi-simple-main { --tw-ring-color: var(--whiba-border); box-shadow: 0 1px 2px rgba(67, 86, 41, .06); border-radius: 24px; }
+.fi-logo { color: var(--whiba-primary); font-weight: 800; }
+
+/* Clear card edges on the white page: a thin olive-gray border instead of a shadow */
+.fi-body .fi-section,
+.fi-body .fi-ta-ctn,
+.fi-body .fi-wi-stats-overview-stat,
+.fi-body .fi-fo-tabs,
+.fi-body .fi-in-tabs,
+.fi-body .fi-tabs:not(.fi-fo-tabs-tabs) {
+    box-shadow: 0 0 0 1px var(--whiba-border), 0 1px 3px rgba(67, 86, 41, .05) !important;
+}
+.fi-body .fi-wi-stats-overview-stat-value { color: var(--whiba-primary); }
+.fi-body .fi-wi-stats-overview-stat-label { color: var(--whiba-text-secondary); }
+
+/* Table header and hover in olive tints */
+.fi-body .fi-ta-header-cell,
+.fi-body .fi-ta-table thead tr { background-color: var(--whiba-divider) !important; }
+.fi-body .fi-ta-header-cell-label { color: var(--whiba-primary-dark); font-weight: 700; }
+.fi-body .fi-ta-row:hover { background-color: #F7F9F4; }
+.fi-body .fi-ta-header-toolbar { border-color: var(--whiba-border); }
+
+/* Tabs above tables */
+.fi-body .fi-tabs-item-active { background-color: var(--whiba-primary-soft); }
+.fi-body .fi-tabs-item-active .fi-tabs-item-label { color: var(--whiba-primary); font-weight: 700; }
+
+/* Sidebar group labels and inactive items */
+.fi-body .fi-sidebar-group-label { color: var(--whiba-primary-dark); font-size: .8125rem; }
+.fi-body .fi-sidebar-item-label { color: var(--whiba-text-secondary); }
+.fi-body .fi-sidebar-item-icon { color: var(--whiba-primary-mid); }
+.fi-body .fi-sidebar-item-button:hover { background-color: #F7F9F4; }
+
+/* Numbers such as phones stay left-to-right inside Arabic pages */
+.whiba-ltr .fi-ta-text-item-label { direction: ltr; unicode-bidi: isolate; }

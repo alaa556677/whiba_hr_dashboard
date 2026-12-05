@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'payslip' => 'Payslip',
+    'employee' => 'Employee',
+    'employee_code' => 'Employee code',
+    'job_title' => 'Job title',
+    'pay_date' => 'Pay date',
+    'payment_method' => 'Payment method',
+    'earnings' => 'Benefits',
+    'deductions' => 'Deductions',
+    'earnings_total' => 'Total benefits',
+    'deductions_total' => 'Total deductions',
+    'no_deductions' => 'No deductions',
+    'net_salary' => 'Net salary',
+    'generated_at' => 'Generated on :date',
+    'certificate' => 'Employment certificate',
+    'reference' => 'Ref. :number',
+    'addressed' => ['bank' => 'To the bank', 'embassy' => 'To the embassy', 'government' => 'To the government entity', 'to_whom_it_may_concern' => 'To whom it may concern'],
+    'certify' => ':company certifies that :name (employee code :code) works with us as :job in the :department department since :date.',
+    'salary_line' => 'The monthly gross salary is :amount :currency.',
+    'issued_on_request' => 'This certificate was issued at the employee\'s request, without any liability on the company.',
+    'hr_department' => 'Human Resources Department',
+    'copies' => 'Copies: :count',
+];
