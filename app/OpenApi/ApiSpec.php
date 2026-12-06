@@ -6,7 +6,7 @@ use OpenApi\Attributes as OA;
 
 #[OA\Info(
     version: '1.0.0',
-    description: "REST API of the Whiba HR mobile app.\n\nEvery response uses the envelope `{success, message, error_code, data}`. Errors carry a stable `error_code` and a translated `message`; validation errors add `data.errors` (field → messages). Lists are paginated in `data.items` + `data.meta`. Send `Accept-Language: ar|en` (Arabic by default).\n\nواجهة برمجة تطبيق ويبة للموارد البشرية.",
+    description: "REST API of the Whiba HR mobile app.\n\nEvery response uses the envelope `{success, message, error_code, data}`. Errors carry a stable `error_code` and a translated `message`; validation errors add `data.errors` (field → messages). Lists are paginated in `data.items` + `data.meta`. Send `Accept-Language: ar|en` (Arabic by default).\n\nواجهة برمجة تطبيق وهيبة للموارد البشرية.",
     title: 'Whiba HR mobile API',
 )]
 #[OA\Server(url: '/api/v1', description: 'API v1')]

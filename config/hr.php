@@ -15,7 +15,7 @@ return [
 
     'defaults' => [
         // Company
-        'company_name_ar' => 'ويبة',
+        'company_name_ar' => 'وهيبة',
         'company_name_en' => 'Whiba',
         'company_logo' => null,
         'currency' => 'EGP',

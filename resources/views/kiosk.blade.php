@@ -45,7 +45,7 @@
 
     <div class="card">
         <div class="qr" id="qr">{!! $initialSvg !!}</div>
-        <div class="hint">امسح الرمز من تطبيق ويبة لتسجيل الحضور أو الانصراف · Scan with the Whiba app to check in or out</div>
+        <div class="hint">امسح الرمز من تطبيق وهيبة لتسجيل الحضور أو الانصراف · Scan with the Whiba app to check in or out</div>
         <div class="bar"><div id="bar"></div></div>
         <div class="offline" id="offline">تعذر تحديث الرمز، تحقق من الاتصال · Cannot refresh the code, check the connection</div>
     </div>
