@@ -39,7 +39,7 @@ return [
         'outside_site' => 'You are :distance meters away from the work site. Move closer and try again',
         'fake_location' => 'A fake location app was detected. Turn it off and try again',
         'weak_location' => 'Your location is not accurate enough (more than :meters m). Go outdoors or enable high accuracy',
-        'site_not_allowed' => 'You are not allowed to record attendance at this site',
+        'site_not_allowed' => 'You can only record attendance at the company you work for',
         'already_checked_out' => 'Your check-out for today has already been recorded',
         'insufficient_balance' => 'Your balance is not enough. Available: :available days',
         'notice_too_short' => 'This leave must be requested at least :days days in advance',

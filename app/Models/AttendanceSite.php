@@ -11,11 +11,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-#[Fillable(['name_ar', 'name_en', 'latitude', 'longitude', 'radius_meters', 'timezone', 'is_active', 'qr_mode', 'qr_rotation_seconds'])]
+#[Fillable(['name_ar', 'name_en', 'address', 'latitude', 'longitude', 'radius_meters', 'timezone', 'is_active', 'qr_mode', 'qr_rotation_seconds'])]
 #[Hidden(['qr_secret'])]
 class AttendanceSite extends Model
 {
@@ -27,6 +27,8 @@ class AttendanceSite extends Model
             $site->uuid ??= (string) Str::uuid();
             $site->qr_secret ??= Str::random(64);
             $site->qr_version ??= 1;
+            $site->qr_mode ??= QrMode::Rotating;
+            $site->qr_rotation_seconds ??= 30;
         });
     }
 
@@ -44,11 +46,13 @@ class AttendanceSite extends Model
     }
 
     /**
-     * @return BelongsToMany<Employee, $this>
+     * The employees of this company: the only ones allowed to scan its QR code.
+     *
+     * @return HasMany<Employee, $this>
      */
-    public function employees(): BelongsToMany
+    public function employees(): HasMany
     {
-        return $this->belongsToMany(Employee::class, 'employee_site');
+        return $this->hasMany(Employee::class);
     }
 
     /**

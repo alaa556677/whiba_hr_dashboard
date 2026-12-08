@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\EmployeeStatus;
 use App\Enums\PaymentMethod;
+use App\Models\AttendanceSite;
 use App\Models\Employee;
 use App\Models\Shift;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -47,6 +48,14 @@ class EmployeeFactory extends Factory
     public function withShift(): static
     {
         return $this->state(fn (): array => ['shift_id' => Shift::factory()]);
+    }
+
+    /**
+     * Assigned to a company (attendance site) whose QR code they may scan.
+     */
+    public function withCompany(?AttendanceSite $company = null): static
+    {
+        return $this->state(fn (): array => ['attendance_site_id' => $company ?? AttendanceSite::factory()]);
     }
 
     public function suspended(): static

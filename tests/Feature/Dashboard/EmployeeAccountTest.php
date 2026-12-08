@@ -30,6 +30,7 @@ function newEmployeeForm(array $overrides = []): array
         'hire_date' => '2026-01-01',
         'basic_salary' => 9000,
         'payment_method' => 'bank_transfer',
+        'attendance_site_id' => attendanceSite()->id,
         ...$overrides,
     ];
 }
@@ -43,7 +44,8 @@ it('creates an employee with the username and password the admin chose', functio
 
     $employee = Employee::query()->where('employee_code', 'EMP-2001')->sole();
 
-    expect($employee->username)->toBe('ahmed.m')
+    expect($employee->company)->not->toBeNull()
+        ->and($employee->username)->toBe('ahmed.m')
         ->and(Hash::check('Welcome2026', $employee->password))->toBeTrue()
         ->and($employee->must_change_password)->toBeFalse();
 
@@ -66,8 +68,17 @@ it('requires a unique, valid username and a strong password', function () {
     expect(Employee::query()->where('employee_code', 'EMP-2001')->exists())->toBeFalse();
 });
 
+it('requires a company for a new employee', function () {
+    Livewire::test(CreateEmployee::class)
+        ->fillForm(newEmployeeForm(['attendance_site_id' => null]))
+        ->call('create')
+        ->assertHasFormErrors(['attendance_site_id' => 'required']);
+
+    expect(Employee::query()->where('employee_code', 'EMP-2001')->exists())->toBeFalse();
+});
+
 it('keeps the password when it is left empty on edit', function () {
-    $employee = Employee::factory()->create(['password' => 'Original1']);
+    $employee = Employee::factory()->withCompany()->create(['password' => 'Original1']);
 
     Livewire::test(EditEmployee::class, ['record' => $employee->getRouteKey()])
         ->fillForm(['username' => 'new.name', 'password' => ''])
@@ -80,7 +91,7 @@ it('keeps the password when it is left empty on edit', function () {
 });
 
 it('changes the password on edit and logs the employee out of every device', function () {
-    $employee = Employee::factory()->create(['password' => 'Original1']);
+    $employee = Employee::factory()->withCompany()->create(['password' => 'Original1']);
     $employee->createToken('Pixel');
 
     Livewire::test(EditEmployee::class, ['record' => $employee->getRouteKey()])

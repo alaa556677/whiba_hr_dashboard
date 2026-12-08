@@ -83,7 +83,7 @@ class AttendanceScanResource extends BaseResource
                 TextEntry::make('result')->label(__('Result'))->badge()
                     ->formatStateUsing(fn (string $state): string => static::resultOptions()[$state] ?? $state)
                     ->color(fn (string $state): string => static::resultColor($state)),
-                TextEntry::make('site.name')->label(__('Site')),
+                TextEntry::make('site.name')->label(__('Company')),
                 TextEntry::make('distance_meters')->label(__('Distance'))->suffix(' '.__('m')),
                 TextEntry::make('accuracy')->label(__('Accuracy'))->suffix(' '.__('m')),
                 IconEntry::make('is_mocked')->label(__('Mocked location'))->boolean(),
@@ -103,7 +103,7 @@ class AttendanceScanResource extends BaseResource
             ->columns([
                 TextColumn::make('server_time')->label(__('Time'))->dateTime('d/m/Y H:i:s', Settings::timezone())->sortable(),
                 Fields::employeeColumn(),
-                TextColumn::make('site.'.AttendanceSite::localizedColumn('name'))->label(__('Site')),
+                TextColumn::make('site.'.AttendanceSite::localizedColumn('name'))->label(__('Company')),
                 TextColumn::make('result')->label(__('Result'))->badge()
                     ->formatStateUsing(fn (string $state): string => static::resultOptions()[$state] ?? $state)
                     ->color(fn (string $state): string => static::resultColor($state)),
@@ -115,7 +115,7 @@ class AttendanceScanResource extends BaseResource
             ->filters([
                 SelectFilter::make('result')->label(__('Result'))->options(static::resultOptions())->multiple(),
                 Fields::employeeFilter(),
-                SelectFilter::make('site_id')->label(__('Site'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
+                SelectFilter::make('site_id')->label(__('Company'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
                 TernaryFilter::make('is_mocked')->label(__('Mocked location')),
                 Filter::make('rejected')->label(__('Rejected only'))
                     ->query(fn (Builder $query) => $query->whereNotIn('result', [AttendanceScan::ResultAccepted, AttendanceScan::ResultIgnored])),

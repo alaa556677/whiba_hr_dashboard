@@ -100,10 +100,10 @@ class EmployeeResource extends BaseResource
                         ->searchable(['first_name', 'last_name', 'employee_code']),
                     DatePicker::make('hire_date')->label(__('Hire date')),
                     Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
-                    Select::make('sites')->label(__('Attendance sites'))
-                        ->helperText(__('Leave empty to allow every active site.'))
-                        ->relationship('sites', AttendanceSite::localizedColumn('name'))
-                        ->multiple()->preload(),
+                    Select::make('attendance_site_id')->label(__('Company'))
+                        ->helperText(__('The employee can only record attendance with this company\'s QR code.'))
+                        ->relationship('company', AttendanceSite::localizedColumn('name'))
+                        ->searchable()->preload()->required(),
                 ]),
                 Tabs\Tab::make(__('Salary'))->icon('heroicon-o-banknotes')->columns(2)
                     ->visible(fn (): bool => auth()->user()->can('payroll.view') || auth()->user()->can('employees.update'))
@@ -141,6 +141,7 @@ class EmployeeResource extends BaseResource
                 TextColumn::make('phone')->label(__('Phone'))->searchable()->toggleable()
                     ->extraAttributes(['class' => 'whiba-ltr']),
                 TextColumn::make('email')->label(__('Email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('company.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->sortable()->toggleable(),
                 TextColumn::make('shift.name')->label(__('Shift'))->toggleable(),
                 TextColumn::make('hire_date')->label(__('Hire date'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('basic_salary')->label(__('Basic salary'))->numeric(2)->sortable()->toggleable(isToggledHiddenByDefault: true)
@@ -153,6 +154,7 @@ class EmployeeResource extends BaseResource
                 SelectFilter::make('status')->label(__('Status'))->options(EmployeeStatus::options()),
                 SelectFilter::make('department_id')->label(__('Department'))->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all()),
                 SelectFilter::make('job_title_id')->label(__('Job title'))->options(fn (): array => JobTitle::query()->pluck(JobTitle::localizedColumn(), 'id')->all()),
+                SelectFilter::make('attendance_site_id')->label(__('Company'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
                 SelectFilter::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
                 TrashedFilter::make(),
             ])
@@ -289,7 +291,7 @@ class EmployeeResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['jobTitle', 'department', 'shift'])
+            ->with(['jobTitle', 'department', 'shift', 'company'])
             ->withoutGlobalScopes([SoftDeletingScope::class]);
     }
 

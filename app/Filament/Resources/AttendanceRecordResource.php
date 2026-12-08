@@ -102,7 +102,7 @@ class AttendanceRecordResource extends BaseResource
             TextColumn::make('late_minutes')->label(__('Late (min)'))->sortable()->color(fn (int $state): ?string => $state > 0 ? 'warning' : null),
             TextColumn::make('worked_minutes')->label(__('Worked'))->formatStateUsing(fn (int $state): string => sprintf('%d:%02d', intdiv($state, 60), $state % 60)),
             TextColumn::make('overtime_minutes')->label(__('Overtime (min)'))->sortable()->toggleable(),
-            TextColumn::make('checkInSite.'.AttendanceSite::localizedColumn('name'))->label(__('Site'))->toggleable(),
+            TextColumn::make('checkInSite.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->toggleable(),
             TextColumn::make('notes')->label(__('Notes'))->limit(40)->tooltip(fn (AttendanceRecord $record): ?string => $record->notes)->toggleable(isToggledHiddenByDefault: true),
         ]));
     }
@@ -123,7 +123,7 @@ class AttendanceRecordResource extends BaseResource
             SelectFilter::make('status')->label(__('Status'))->options(AttendanceStatus::options())->multiple(),
             $withEmployee ? Fields::employeeFilter() : null,
             $withEmployee ? Fields::departmentFilter() : null,
-            SelectFilter::make('check_in_site_id')->label(__('Site'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
+            SelectFilter::make('check_in_site_id')->label(__('Company'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
             Filter::make('manual')->label(__('Manual entries only'))->query(fn (Builder $query) => $query->where(fn ($query) => $query->where('check_in_method', AttendanceMethod::Manual)->orWhere('check_out_method', AttendanceMethod::Manual))),
         ]));
     }

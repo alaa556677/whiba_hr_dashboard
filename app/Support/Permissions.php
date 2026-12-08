@@ -18,7 +18,7 @@ class Permissions
         'departments' => 'Departments',
         'job_titles' => 'Job titles',
         'shifts' => 'Shifts',
-        'attendance_sites' => 'Attendance sites',
+        'attendance_sites' => 'Companies',
         'attendance' => 'Attendance',
         'attendance_scans' => 'Scan log',
         'requests' => 'Requests',

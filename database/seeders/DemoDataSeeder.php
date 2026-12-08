@@ -122,7 +122,7 @@ class DemoDataSeeder extends Seeder
         $this->users[User::RoleManager]->update(['employee_id' => $khaled->id]);
 
         $everyone = collect([$khaled, $ahmed, ...$others]);
-        $site->employees()->sync($everyone->pluck('id')->all());
+        Employee::query()->whereKey($everyone->pluck('id'))->update(['attendance_site_id' => $site->id]);
 
         $this->leaveBalances($everyone);
         $this->attendance($everyone, $ahmed);

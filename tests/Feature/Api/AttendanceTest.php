@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 beforeEach(function () {
     $this->travelTo(CarbonImmutable::parse('2026-12-02 08:55:00', 'Africa/Cairo'));
     $this->site = attendanceSite();
-    $this->employee = actingAsEmployee();
+    $this->employee = actingAsEmployee(Employee::factory()->withShift()->withCompany($this->site)->create());
 });
 
 function scanBody(AttendanceSite $site, array $overrides = []): array
@@ -75,6 +75,7 @@ describe('scan', function () {
 
     it('accepts a valid static code', function () {
         $site = attendanceSite(['qr_mode' => QrMode::Static]);
+        $this->employee->update(['attendance_site_id' => $site->id]);
 
         $this->postJson('/api/v1/attendance/scan', scanBody($site))->assertOk();
     });
@@ -136,8 +137,16 @@ describe('scan', function () {
             ->site_id->toBe($this->site->id);
     });
 
-    it('returns 403 site_not_allowed for a site the employee is not assigned to', function () {
-        $this->employee->sites()->attach(attendanceSite()->id);
+    it('returns 403 site_not_allowed for the QR code of another company', function () {
+        $this->employee->update(['attendance_site_id' => attendanceSite()->id]);
+
+        $this->postJson('/api/v1/attendance/scan', scanBody($this->site))
+            ->assertForbidden()
+            ->assertJsonPath('error_code', 'site_not_allowed');
+    });
+
+    it('returns 403 site_not_allowed for an employee without a company', function () {
+        $this->employee->update(['attendance_site_id' => null]);
 
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site))
             ->assertForbidden()
@@ -165,9 +174,12 @@ describe('scan', function () {
 });
 
 describe('reads', function () {
-    it('lists the sites the employee may use', function () {
+    it('lists only the company the employee works for', function () {
+        attendanceSite();
+
         $this->getJson('/api/v1/attendance/sites')
             ->assertOk()
+            ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $this->site->uuid);
     });
 

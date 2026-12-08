@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,7 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
  */
 #[Fillable([
     'employee_code', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'must_change_password', 'avatar',
-    'job_title_id', 'department_id', 'manager_id', 'hire_date', 'shift_id', 'status', 'basic_salary', 'allowances',
+    'job_title_id', 'department_id', 'manager_id', 'hire_date', 'shift_id', 'attendance_site_id', 'status', 'basic_salary', 'allowances',
     'payment_method', 'bank_name', 'bank_account_last4', 'national_id', 'national_id_expires_at', 'insured_wage',
     'language', 'notifications_enabled', 'fcm_token', 'last_login_at',
 ])]
@@ -93,13 +92,13 @@ class Employee extends Authenticatable
     }
 
     /**
-     * Sites this employee may scan at. None means every site.
+     * The company (attendance site) this employee works at: the only one whose QR code they may scan.
      *
-     * @return BelongsToMany<AttendanceSite, $this>
+     * @return BelongsTo<AttendanceSite, $this>
      */
-    public function sites(): BelongsToMany
+    public function company(): BelongsTo
     {
-        return $this->belongsToMany(AttendanceSite::class, 'employee_site');
+        return $this->belongsTo(AttendanceSite::class, 'attendance_site_id');
     }
 
     /**
@@ -266,24 +265,23 @@ class Employee extends Authenticatable
     }
 
     /**
-     * The sites this employee may use: the assigned ones, or every active site when none are assigned.
+     * The sites this employee may use: only their own company, when it is active.
      *
      * @return Builder<AttendanceSite>
      */
     public function allowedSitesQuery(): Builder
     {
-        $siteIds = $this->sites()->pluck('attendance_sites.id');
-
         return AttendanceSite::query()
             ->active()
-            ->when($siteIds->isNotEmpty(), fn (Builder $query) => $query->whereIn('id', $siteIds));
+            ->whereKey($this->attendance_site_id ?? 0);
     }
 
+    /**
+     * An employee may only scan at the company they are assigned to; one without a company may not scan anywhere.
+     */
     public function canUseSite(AttendanceSite $site): bool
     {
-        $siteIds = $this->sites()->pluck('attendance_sites.id');
-
-        return $siteIds->isEmpty() || $siteIds->contains($site->id);
+        return $this->attendance_site_id !== null && (int) $this->attendance_site_id === $site->id;
     }
 
     /**
