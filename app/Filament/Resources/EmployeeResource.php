@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Filament\Resources\EmployeeResource\Pages;
 use App\Filament\Resources\EmployeeResource\RelationManagers;
 use App\Filament\Support\Exports;
+use App\Filament\Support\Fields;
 use App\Models\AttendanceSite;
 use App\Models\Department;
 use App\Models\Employee;
@@ -82,7 +83,10 @@ class EmployeeResource extends BaseResource
                     TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
                     DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
                     Select::make('language')->label(__('App language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required(),
-                    FileUpload::make('avatar')->label(__('Photo'))->placeholder('<span class="filepond--label-action">'.e(__('Browse')).'</span>')->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048),
+                    Fields::uploadWithButton(
+                        FileUpload::make('avatar')->label(__('Photo'))->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048)->grow(false),
+                        __('Upload photo'),
+                    ),
                 ]),
                 Tabs\Tab::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(static::accountFields()),
                 Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema([

@@ -5,7 +5,11 @@ namespace App\Filament\Support;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Support\Settings;
+use Filament\Forms\Components\Actions;
+use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Split;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 
@@ -14,6 +18,23 @@ use Filament\Tables\Filters\SelectFilter;
  */
 class Fields
 {
+    /**
+     * A file upload whose only text is a clickable "Browse", with a button beside it that opens the file picker too.
+     */
+    public static function uploadWithButton(FileUpload $upload, string $buttonLabel): Split
+    {
+        $upload->placeholder('<span class="filepond--label-action">'.e(__('Browse')).'</span>');
+
+        return Split::make([
+            $upload,
+            Actions::make([
+                Action::make($upload->getName().'_browse')->label($buttonLabel)->icon('heroicon-o-arrow-up-tray')
+                    ->button()->outlined()
+                    ->alpineClickHandler("\$el.closest('.fi-fo-split').querySelector('input.filepond--browser').click()"),
+            ])->grow(false),
+        ])->verticallyAlignCenter()->from('sm');
+    }
+
     public static function employeeSelect(string $name = 'employee_id', string $relationship = 'employee'): Select
     {
         return Select::make($name)

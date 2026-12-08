@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EmployeeResource\Pages;
 
 use App\Filament\Resources\EmployeeResource;
+use App\Filament\Support\Fields;
 use App\Models\Employee;
 use App\Services\Employees\EmployeeImporter;
 use Filament\Actions\Action;
@@ -32,12 +33,15 @@ class ListEmployees extends ListRecords
                 ->form([
                     Placeholder::make('columns')->label(__('Columns'))
                         ->content(new HtmlString(e(__('The Odoo employee export works as it is: اسم الموظف، البريد الإلكتروني للعمل، الشركة، القسم، المدير، المنصب الوظيفي، تاريخ أول عقد، رقم تسجيل الموظف، معرّف الشارة. English column names also work:')).'<br><code dir="ltr">employee_code, full_name, first_name, last_name, email, phone, company, department, job_title, manager, hire_date, badge_id, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
-                    FileUpload::make('file')->label(__('Excel file'))->disk('local')->directory('imports')
-                        ->acceptedFileTypes([
-                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                            'application/vnd.ms-excel',
-                            'text/csv',
-                        ])->required(),
+                    Fields::uploadWithButton(
+                        FileUpload::make('file')->label(__('Excel file'))->disk('local')->directory('imports')
+                            ->acceptedFileTypes([
+                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                'application/vnd.ms-excel',
+                                'text/csv',
+                            ])->required(),
+                        __('Choose file'),
+                    ),
                 ])
                 ->action(function (array $data): void {
                     $importer = app(EmployeeImporter::class);
