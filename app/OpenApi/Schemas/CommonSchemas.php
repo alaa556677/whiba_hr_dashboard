@@ -40,6 +40,8 @@ use OpenApi\Attributes as OA;
 ], type: 'object')]
 #[OA\Schema(schema: 'Shift', properties: [
     new OA\Property(property: 'name', type: 'string', example: 'Morning'),
+    new OA\Property(property: 'period', type: 'string', enum: ['morning', 'evening'], example: 'morning'),
+    new OA\Property(property: 'period_label', type: 'string', example: 'دوام صباحي'),
     new OA\Property(property: 'start_time', type: 'string', example: '09:00'),
     new OA\Property(property: 'end_time', type: 'string', example: '17:00'),
     new OA\Property(property: 'grace_minutes', type: 'integer', example: 0),

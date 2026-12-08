@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\ShiftPeriod;
 use App\Filament\Resources\ShiftResource\Pages;
 use App\Filament\Support\Exports;
 use App\Models\Employee;
@@ -11,11 +12,14 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Forms\Form;
+use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ShiftResource extends BaseResource
@@ -48,8 +52,13 @@ class ShiftResource extends BaseResource
     {
         return $form->schema([
             TextInput::make('name')->label(__('Name'))->required()->maxLength(100),
+            ToggleButtons::make('period')->label(__('Shift period'))->options(ShiftPeriod::class)->inline()
+                ->icons([ShiftPeriod::Morning->value => 'heroicon-o-sun', ShiftPeriod::Evening->value => 'heroicon-o-moon'])
+                ->default(ShiftPeriod::Morning->value)->required(),
             TextInput::make('grace_minutes')->label(__('Grace minutes'))->numeric()->minValue(0)->default(0)->required(),
-            TimePicker::make('start_time')->label(__('Start time'))->seconds(false)->default('09:00')->required(),
+            TimePicker::make('start_time')->label(__('Start time'))->seconds(false)->default('09:00')->required()
+                ->live(onBlur: true)
+                ->afterStateUpdated(fn (?string $state, Set $set) => $set('period', ShiftPeriod::fromStartTime($state)->value)),
             TimePicker::make('end_time')->label(__('End time'))->seconds(false)->default('17:00')->required(),
             CheckboxList::make('work_days')->label(__('Work days'))
                 ->options(fn (): array => static::dayOptions())
@@ -63,6 +72,8 @@ class ShiftResource extends BaseResource
         return $table
             ->columns([
                 TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                TextColumn::make('period')->label(__('Shift period'))->badge()
+                    ->color(fn (ShiftPeriod $state): string => $state === ShiftPeriod::Morning ? 'warning' : 'info')->sortable(),
                 TextColumn::make('start_time')->label(__('Start time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5)),
                 TextColumn::make('end_time')->label(__('End time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5)),
                 TextColumn::make('work_days')->label(__('Work days'))
@@ -70,6 +81,7 @@ class ShiftResource extends BaseResource
                 TextColumn::make('grace_minutes')->label(__('Grace minutes')),
                 TextColumn::make('employees_count')->label(__('Employees'))->counts('employees')->badge(),
             ])
+            ->filters([SelectFilter::make('period')->label(__('Shift period'))->options(ShiftPeriod::options())])
             ->headerActions([Exports::header(Shift::class, 'shifts')])
             ->actions([
                 Action::make('assign')

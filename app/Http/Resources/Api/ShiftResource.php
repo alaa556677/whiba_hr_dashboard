@@ -18,6 +18,8 @@ class ShiftResource extends JsonResource
     {
         return [
             'name' => $this->name,
+            'period' => $this->period?->value,
+            'period_label' => $this->period?->label(),
             'start_time' => $this->startsAt(),
             'end_time' => $this->endsAt(),
             'grace_minutes' => $this->grace_minutes,

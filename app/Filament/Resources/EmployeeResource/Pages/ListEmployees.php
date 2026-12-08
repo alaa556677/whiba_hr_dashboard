@@ -31,7 +31,7 @@ class ListEmployees extends ListRecords
                 ->visible(fn (): bool => auth()->user()->can('create', Employee::class))
                 ->form([
                     Placeholder::make('columns')->label(__('Columns'))
-                        ->content(new HtmlString('<code dir="ltr">employee_code, first_name, last_name, email, phone, department, job_title, hire_date, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
+                        ->content(new HtmlString(e(__('The Odoo employee export works as it is: اسم الموظف، البريد الإلكتروني للعمل، الشركة، القسم، المدير، المنصب الوظيفي، تاريخ أول عقد، رقم تسجيل الموظف، معرّف الشارة. English column names also work:')).'<br><code dir="ltr">employee_code, full_name, first_name, last_name, email, phone, company, department, job_title, manager, hire_date, badge_id, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
                     FileUpload::make('file')->label(__('Excel file'))->disk('local')->directory('imports')
                         ->acceptedFileTypes([
                             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -50,6 +50,7 @@ class ListEmployees extends ListRecords
                         ->title(__('Import finished: :created created, :updated updated', ['created' => $importer->created, 'updated' => $importer->updated]))
                         ->body(new HtmlString(collect([
                             $importer->errors ? '<b>'.__('Errors').'</b><br>'.implode('<br>', array_map('e', $importer->errors)) : null,
+                            $importer->createdCompanies ? '<b>'.__('New companies (inactive until you set their location)').'</b><br>'.implode('<br>', array_map('e', $importer->createdCompanies)) : null,
                             $passwords ? '<b>'.__('Temporary passwords').'</b><br>'.$passwords : null,
                         ])->filter()->join('<br><br>')))
                         ->status($importer->errors ? 'warning' : 'success')

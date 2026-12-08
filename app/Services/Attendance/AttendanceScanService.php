@@ -67,6 +67,10 @@ class AttendanceScanService
             $site = $this->qrCodes->verify($input['code'], Settings::int('qr_max_age_seconds'), $now)['site'];
 
             // 3. Position: not mocked, accurate enough, inside the site radius.
+            if ($site->latitude === null || $site->longitude === null) {
+                throw new ApiException('invalid_code');
+            }
+
             if ($input['is_mocked']) {
                 throw new ApiException('fake_location');
             }

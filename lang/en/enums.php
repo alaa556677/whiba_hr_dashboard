@@ -3,6 +3,7 @@
 return [
     'employee_status' => ['active' => 'Active', 'suspended' => 'Suspended', 'terminated' => 'Terminated'],
     'payment_method' => ['bank_transfer' => 'Bank transfer', 'cash' => 'Cash'],
+    'shift_period' => ['morning' => 'Morning', 'evening' => 'Evening'],
     'qr_mode' => ['rotating' => 'Rotating QR', 'static' => 'Static (printed) QR'],
     'attendance_status' => [
         'regular' => 'Regular', 'late' => 'Late', 'absent' => 'Absent', 'on_leave' => 'On leave', 'holiday' => 'Holiday',

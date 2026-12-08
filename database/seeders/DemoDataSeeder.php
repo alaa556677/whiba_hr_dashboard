@@ -15,6 +15,7 @@ use App\Enums\QrMode;
 use App\Enums\RequestStatus;
 use App\Enums\RequestStepName;
 use App\Enums\RequestType;
+use App\Enums\ShiftPeriod;
 use App\Enums\StepStatus;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSite;
@@ -73,9 +74,19 @@ class DemoDataSeeder extends Seeder
         ];
 
         $shift = Shift::query()->create([
-            'name' => 'الوردية الصباحية 9–17',
+            'name' => 'دوام صباحي 9–17',
+            'period' => ShiftPeriod::Morning,
             'start_time' => '09:00:00',
             'end_time' => '17:00:00',
+            'work_days' => [0, 1, 2, 3, 4],
+            'grace_minutes' => 0,
+        ]);
+
+        Shift::query()->create([
+            'name' => 'دوام مسائي 14–22',
+            'period' => ShiftPeriod::Evening,
+            'start_time' => '14:00:00',
+            'end_time' => '22:00:00',
             'work_days' => [0, 1, 2, 3, 4],
             'grace_minutes' => 0,
         ]);

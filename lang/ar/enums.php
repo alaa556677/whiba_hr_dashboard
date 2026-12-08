@@ -3,6 +3,7 @@
 return [
     'employee_status' => ['active' => 'نشط', 'suspended' => 'موقوف', 'terminated' => 'منتهي الخدمة'],
     'payment_method' => ['bank_transfer' => 'تحويل بنكي', 'cash' => 'نقدًا'],
+    'shift_period' => ['morning' => 'دوام صباحي', 'evening' => 'دوام مسائي'],
     'qr_mode' => ['rotating' => 'رمز متجدد', 'static' => 'رمز ثابت (مطبوع)'],
     'attendance_status' => [
         'regular' => 'منتظم', 'late' => 'متأخر', 'absent' => 'غائب', 'on_leave' => 'في إجازة', 'holiday' => 'عطلة رسمية',

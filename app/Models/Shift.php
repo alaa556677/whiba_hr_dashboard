@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ShiftPeriod;
 use App\Models\Concerns\LogsChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'start_time', 'end_time', 'work_days', 'grace_minutes'])]
+#[Fillable(['name', 'period', 'start_time', 'end_time', 'work_days', 'grace_minutes'])]
 class Shift extends Model
 {
     use HasFactory, LogsChanges, SoftDeletes;
@@ -17,6 +18,7 @@ class Shift extends Model
     protected function casts(): array
     {
         return [
+            'period' => ShiftPeriod::class,
             'work_days' => 'array',
             'grace_minutes' => 'integer',
         ];

@@ -67,7 +67,7 @@ class EmployeeResource extends BaseResource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return ['first_name', 'last_name', 'employee_code', 'username', 'phone', 'email'];
+        return ['first_name', 'last_name', 'employee_code', 'badge_id', 'username', 'phone', 'email'];
     }
 
     public static function form(Form $form): Form
@@ -77,16 +77,17 @@ class EmployeeResource extends BaseResource
                 Tabs\Tab::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema([
                     TextInput::make('first_name')->label(__('First name'))->required()->maxLength(100),
                     TextInput::make('last_name')->label(__('Last name'))->required()->maxLength(100),
-                    TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true)->requiredWithout('email'),
+                    TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true),
                     TextInput::make('email')->label(__('Email'))->email()->maxLength(150)->unique(ignoreRecord: true),
                     TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
                     DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
                     Select::make('language')->label(__('App language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required(),
-                    FileUpload::make('avatar')->label(__('Photo'))->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048),
+                    FileUpload::make('avatar')->label(__('Photo'))->placeholder('<span class="filepond--label-action">'.e(__('Browse')).'</span>')->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048),
                 ]),
                 Tabs\Tab::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(static::accountFields()),
                 Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema([
                     TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
+                    TextInput::make('badge_id')->label(__('Badge ID'))->maxLength(50)->unique(ignoreRecord: true),
                     Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required(),
                     Select::make('department_id')->label(__('Department'))
                         ->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())
