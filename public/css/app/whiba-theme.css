@@ -236,3 +236,8 @@
 
 /* Numbers such as phones stay left-to-right inside Arabic pages */
 .whiba-ltr .fi-ta-text-item-label { direction: ltr; unicode-bidi: isolate; }
+
+/* Fields whose hint action (e.g. "Add allowance") sits right next to the label instead of the far end. */
+.whiba-label-with-action > .grid > .flex:first-child {
+    justify-content: flex-start;
+}

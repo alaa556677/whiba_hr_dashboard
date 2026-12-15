@@ -122,3 +122,8 @@ The Pest suite covers:
 - the dashboard pages and their key actions
 - the scheduled commands
 - the payroll, loan, leave, request, attendance and QR services
+
+admin@whiba.test
+hr@whiba.test
+finance@whiba.test
+manager@whiba.test

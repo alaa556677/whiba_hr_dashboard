@@ -27,6 +27,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\ActionSize;
 use Filament\Tables;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\ActionGroup;
@@ -123,7 +124,20 @@ class EmployeeResource extends BaseResource
                                 TextInput::make('name_en')->label(__('Name (English)'))->required(),
                                 TextInput::make('amount')->label(__('Amount'))->numeric()->minValue(0)->required(),
                             ])
-                            ->defaultItems(0)->reorderable(false)->addActionLabel(__('Add allowance')),
+                            ->defaultItems(0)->reorderable(false)->addable(false)
+                            ->extraFieldWrapperAttributes(['class' => 'whiba-label-with-action'])
+                            ->hintAction(FormAction::make('addAllowance')
+                                ->label(__('Add allowance'))
+                                ->icon('heroicon-o-plus')
+                                ->button()->color('gray')->size(ActionSize::Small)
+                                ->action(function (Repeater $component): void {
+                                    $newUuid = $component->generateUuid();
+                                    $items = $component->getState() ?? [];
+                                    $items[$newUuid] = [];
+                                    $component->state($items);
+                                    $component->getChildComponentContainer($newUuid)->fill();
+                                    $component->callAfterStateUpdated();
+                                })),
                         Select::make('payment_method')->label(__('Payment method'))->options(PaymentMethod::options())->default(PaymentMethod::BankTransfer->value)->required(),
                         TextInput::make('bank_name')->label(__('Bank name'))->maxLength(100),
                         TextInput::make('bank_account_last4')->label(__('Account last 4 digits'))->maxLength(4)->regex('/^\d{4}$/'),
@@ -226,8 +240,6 @@ class EmployeeResource extends BaseResource
                     ->icon('heroicon-o-sparkles')
                     ->tooltip(__('Generate a password'))
                     ->action(fn (Set $set) => $set('password', app(EmployeeAccountService::class)->temporaryPassword()))),
-            Toggle::make('must_change_password')->label(__('Ask to change the password at first login'))
-                ->default(true)->inline(false),
         ];
     }
 

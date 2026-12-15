@@ -24,7 +24,6 @@ function newEmployeeForm(array $overrides = []): array
         'language' => 'ar',
         'username' => 'Ahmed.M',
         'password' => 'Welcome2026',
-        'must_change_password' => false,
         'employee_code' => 'EMP-2001',
         'status' => 'active',
         'hire_date' => '2026-01-01',
@@ -47,7 +46,7 @@ it('creates an employee with the username and password the admin chose', functio
     expect($employee->company)->not->toBeNull()
         ->and($employee->username)->toBe('ahmed.m')
         ->and(Hash::check('Welcome2026', $employee->password))->toBeTrue()
-        ->and($employee->must_change_password)->toBeFalse();
+        ->and($employee->must_change_password)->toBeTrue();
 
     $this->postJson('/api/v1/auth/login', ['login' => 'ahmed.m', 'password' => 'Welcome2026', 'device_name' => 'Pixel'])->assertOk();
 });
@@ -125,4 +124,12 @@ it('imports usernames and reports one that is already taken', function () {
         ->and($importer->errors)->toHaveCount(1)
         ->and(Employee::query()->where('employee_code', 'EMP-3001')->value('username'))->toBe('omar.h')
         ->and(Employee::query()->where('employee_code', 'EMP-3002')->value('username'))->toBe('emp-3002');
+});
+
+it('adds an allowance row from the button next to the allowances label', function () {
+    $component = Livewire::test(CreateEmployee::class)
+        ->callFormComponentAction('allowances', 'addAllowance')
+        ->assertHasNoFormComponentActionErrors();
+
+    expect($component->get('data.allowances'))->toHaveCount(1);
 });
