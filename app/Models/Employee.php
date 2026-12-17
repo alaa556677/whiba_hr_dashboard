@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
@@ -192,6 +193,16 @@ class Employee extends Authenticatable
     }
 
     /**
+     * Every custody item handed to this employee, returned ones included.
+     *
+     * @return HasMany<CustodyItem, $this>
+     */
+    public function custodyItems(): HasMany
+    {
+        return $this->hasMany(CustodyItem::class);
+    }
+
+    /**
      * @return HasMany<EmployeeNotification, $this>
      */
     public function appNotifications(): HasMany
@@ -232,7 +243,12 @@ class Employee extends Authenticatable
 
     protected function avatarUrl(): Attribute
     {
-        return Attribute::get(fn (): ?string => $this->avatar ? Storage::disk('public')->url($this->avatar) : null);
+        return Attribute::get(function (): ?string {
+            /** @var FilesystemAdapter $disk */
+            $disk = Storage::disk('public');
+
+            return $this->avatar ? $disk->url($this->avatar) : null;
+        });
     }
 
     public function isActive(): bool

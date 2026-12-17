@@ -46,6 +46,23 @@ describe('me', function () {
             ->assertJsonMissingPath('data.password');
     });
 
+    it('returns the company the employee works at', function () {
+        $site = attendanceSite(['name_ar' => 'المقر الرئيسي', 'name_en' => 'Main office']);
+        $this->employee->update(['attendance_site_id' => $site->id]);
+
+        $this->getJson('/api/v1/me', ['Accept-Language' => 'ar'])
+            ->assertJsonPath('data.company.id', $site->uuid)
+            ->assertJsonPath('data.company.name', 'المقر الرئيسي');
+    });
+
+    it('falls back to the company name in the settings', function () {
+        $this->employee->update(['attendance_site_id' => null]);
+
+        $this->getJson('/api/v1/me', ['Accept-Language' => 'en'])
+            ->assertJsonPath('data.company.id', null)
+            ->assertJsonPath('data.company.name', 'Whiba');
+    });
+
     it('saves the app settings', function () {
         $this->patchJson('/api/v1/me/settings', ['language' => 'en', 'notifications_enabled' => false, 'fcm_token' => 'abc'])
             ->assertOk();

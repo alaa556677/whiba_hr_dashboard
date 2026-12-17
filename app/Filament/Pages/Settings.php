@@ -90,6 +90,7 @@ class Settings extends Page implements HasForms
                     Tabs\Tab::make(__('Company'))->icon('heroicon-o-building-office')->columns(2)->schema([
                         TextInput::make('company_name_ar')->label(__('Company name (Arabic)'))->required(),
                         TextInput::make('company_name_en')->label(__('Company name (English)'))->required(),
+                        TextInput::make('privacy_policy_url')->label(__('Privacy policy URL'))->url()->maxLength(255)->columnSpanFull(),
                         FileUpload::make('company_logo')->label(__('Logo'))->image()->disk('public')->directory('company')->maxSize(2048),
                         Select::make('currency')->label(__('Currency'))->required()
                             ->options(['EGP' => 'EGP', 'SAR' => 'SAR', 'AED' => 'AED', 'KWD' => 'KWD', 'QAR' => 'QAR', 'USD' => 'USD', 'EUR' => 'EUR']),

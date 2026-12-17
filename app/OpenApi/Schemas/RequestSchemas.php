@@ -42,7 +42,7 @@ use OpenApi\Attributes as OA;
 ])]
 #[OA\Schema(schema: 'LeavePayload', required: ['type', 'leave_type', 'from_date', 'to_date'], properties: [
     new OA\Property(property: 'type', type: 'string', example: 'leave'),
-    new OA\Property(property: 'leave_type', type: 'string', enum: ['annual', 'casual', 'sick', 'unpaid', 'emergency']),
+    new OA\Property(property: 'leave_type', type: 'string', enum: ['annual', 'casual', 'sick', 'unpaid']),
     new OA\Property(property: 'from_date', type: 'string', format: 'date', example: '2026-12-20'),
     new OA\Property(property: 'to_date', type: 'string', format: 'date', example: '2026-12-22'),
     new OA\Property(property: 'half_day', type: 'boolean', example: false),

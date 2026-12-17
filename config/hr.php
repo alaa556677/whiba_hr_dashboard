@@ -18,6 +18,7 @@ return [
         'company_name_ar' => 'وهيبة',
         'company_name_en' => 'Whiba',
         'company_logo' => null,
+        'privacy_policy_url' => null,
         'currency' => 'EGP',
         'timezone' => 'Africa/Cairo',
         'pay_day' => 1,

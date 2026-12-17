@@ -33,7 +33,6 @@ class ReferenceDataSeeder extends Seeder
             [LeaveType::Casual, 'عارضة', 'Casual', 7, true, false, false, 0, true, true],
             [LeaveType::Sick, 'مرضية', 'Sick', 15, true, false, true, 0, false, true],
             [LeaveType::Unpaid, 'بدون أجر', 'Unpaid', 0, false, true, false, 0, false, false],
-            [LeaveType::Emergency, 'طارئة', 'Emergency', 3, true, false, false, 0, false, true],
         ];
 
         foreach ($types as [$code, $ar, $en, $days, $paid, $deducts, $attachment, $notice, $halfDay, $hasBalance]) {
@@ -55,10 +54,10 @@ class ReferenceDataSeeder extends Seeder
     private function penaltyRules(): void
     {
         $rules = [
-            [PenaltyRule::Late, 'التأخير بعد استنفاد رصيد السماح', 'Lateness after the monthly allowance', PenaltyAction::Warning, PenaltyAction::QuarterDay, PenaltyAction::Day],
-            [PenaltyRule::NoCheckout, 'عدم تسجيل الانصراف', 'No check-out', PenaltyAction::Warning, PenaltyAction::QuarterDay, PenaltyAction::QuarterDay],
+            [PenaltyRule::Late, 'التأخير بعد السماحية', 'Lateness after the allowance', PenaltyAction::Warning, PenaltyAction::QuarterDay, PenaltyAction::HalfDay],
+            [PenaltyRule::NoCheckout, 'عدم تسجيل الانصراف', 'No check-out', PenaltyAction::Warning, PenaltyAction::QuarterDay, PenaltyAction::HalfDay],
+            [PenaltyRule::LeaveWithoutPermission, 'ترك العمل بدون إذن', 'Leaving work without permission', PenaltyAction::HalfDay, PenaltyAction::Day, PenaltyAction::TwoDays],
             [PenaltyRule::Absence, 'الغياب بدون إذن', 'Absence without permission', PenaltyAction::Day, PenaltyAction::TwoDays, PenaltyAction::ThreeDays],
-            [PenaltyRule::LeaveWithoutPermission, 'الانصراف المبكر بدون إذن', 'Leaving early without permission', PenaltyAction::Warning, PenaltyAction::QuarterDay, PenaltyAction::Day],
         ];
 
         foreach ($rules as $sort => [$code, $ar, $en, $first, $second, $third]) {
@@ -98,27 +97,24 @@ class ReferenceDataSeeder extends Seeder
         }
 
         $sections = [
-            [PolicyTab::Internal, 'مواعيد العمل', 'Working hours',
-                '<p>مواعيد العمل من الأحد إلى الخميس من 9 صباحًا حتى 5 مساءً. يُسجَّل الحضور والانصراف بمسح رمز QR في موقع العمل.</p>',
-                '<p>Working hours are Sunday to Thursday, 9 am to 5 pm. Check in and out by scanning the QR code at the workplace.</p>'],
-            [PolicyTab::Internal, 'التأخير', 'Lateness',
-                '<p>لكل موظف رصيد سماح 60 دقيقة تأخير شهريًا. بعد استنفاده تُطبَّق لائحة الجزاءات.</p>',
-                '<p>Every employee has a 60-minute monthly late allowance. After it is used, the penalty rules apply.</p>'],
+            [PolicyTab::Internal, 'مواعيد العمل والحضور', 'Working hours and attendance',
+                '<p>مواعيد العمل من الأحد إلى الخميس من 9 صباحًا حتى 5 مساءً. يُسجَّل الحضور والانصراف بمسح رمز QR في موقع العمل. لكل موظف سماحية تأخير 60 دقيقة شهريًا، وبعد استنفادها تُطبَّق سياسة الجزاءات.</p>',
+                '<p>Working hours are Sunday to Thursday, 9 am to 5 pm. Check in and out by scanning the QR code at the workplace. Every employee has a 60-minute monthly late allowance; after it is used, the penalties policy applies.</p>'],
             [PolicyTab::Internal, 'الإجازات', 'Leaves',
-                '<ul><li>الإجازة السنوية 21 يومًا وتُطلب قبل 3 أيام على الأقل.</li><li>الإجازة العارضة 7 أيام.</li><li>الإجازة المرضية تتطلب تقريرًا طبيًا.</li></ul>',
-                '<ul><li>Annual leave is 21 days, requested at least 3 days ahead.</li><li>Casual leave is 7 days.</li><li>Sick leave needs a medical report.</li></ul>'],
-            [PolicyTab::Internal, 'الأذونات', 'Permissions',
-                '<p>إذنان في الشهر بحد أقصى ساعتين لكل إذن.</p>',
-                '<p>Two permissions a month, up to two hours each.</p>'],
+                '<ul><li>الإجازة السنوية 21 يومًا وتُطلب قبل 3 أيام على الأقل.</li><li>الإجازة العارضة 7 أيام.</li><li>الإجازة المرضية تتطلب تقريرًا طبيًا.</li><li>الإجازة بدون أجر تُخصم من المرتب.</li></ul>',
+                '<ul><li>Annual leave is 21 days, requested at least 3 days ahead.</li><li>Casual leave is 7 days.</li><li>Sick leave needs a medical report.</li><li>Unpaid leave is deducted from the salary.</li></ul>'],
+            [PolicyTab::Internal, 'الأذونات والمأموريات', 'Permissions and work missions',
+                '<p>إذنان في الشهر بحد أقصى ساعتين لكل إذن. المأمورية المعتمدة لا تُحتسب تأخيرًا ولا غيابًا.</p>',
+                '<p>Two permissions a month, up to two hours each. An approved work mission does not count as lateness or absence.</p>'],
             [PolicyTab::Internal, 'السلف', 'Advances',
-                '<p>الحد الأقصى للسلفة 10,000 جنيه تُقسَّط على 3 أو 6 أو 10 أو 12 شهرًا، ويُخصم أول قسط من راتب الشهر التالي.</p>',
-                '<p>The maximum advance is 10,000 EGP over 3, 6, 10 or 12 months; the first installment is deducted from next month\'s pay.</p>'],
-            [PolicyTab::Penalties, 'لائحة الجزاءات', 'Penalty rules',
-                '<p>تُحتسب المخالفات خلال 6 أشهر. الغياب بدون إذن: يوم، ثم يومان، ثم ثلاثة أيام. عدم تسجيل الانصراف: إنذار ثم ربع يوم.</p>',
-                '<p>Violations count within 6 months. Absence without permission: one day, then two, then three days. No check-out: a warning, then a quarter day.</p>'],
-            [PolicyTab::Penalties, 'التظلم', 'Appeals',
-                '<p>يحق للموظف التظلم من أي خصم من خلال التطبيق خلال الشهر نفسه.</p>',
-                '<p>Employees may appeal any deduction from the app within the same month.</p>'],
+                '<p>الحد الأقصى للسلفة 10,000 جنيه تُقسَّط على 3 أو 6 أو 10 أو 12 شهرًا، ويبدأ الخصم من أول قبض بعد الموافقة.</p>',
+                '<p>The maximum advance is 10,000 EGP over 3, 6, 10 or 12 months; deductions start with the first pay after approval.</p>'],
+            [PolicyTab::Internal, 'السلوك المهني', 'Professional conduct',
+                '<p>يلتزم الموظف بالاحترام المتبادل مع الزملاء والعملاء، والحفاظ على سرية معلومات الشركة وعهدتها.</p>',
+                '<p>Employees treat colleagues and clients with respect and keep company information and custody items safe.</p>'],
+            [PolicyTab::Penalties, 'تكرار المخالفة', 'Repeated violations',
+                '<p>الجزاء بيزيد لو المخالفة اتكررت خلال 6 شهور.</p>',
+                '<p>The penalty increases when the violation is repeated within 6 months.</p>'],
         ];
 
         foreach ($sections as $sort => [$tab, $titleAr, $titleEn, $bodyAr, $bodyEn]) {

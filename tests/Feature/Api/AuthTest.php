@@ -2,6 +2,7 @@
 
 use App\Models\Employee;
 use App\Models\OtpCode;
+use App\Support\Settings;
 use Illuminate\Support\Facades\Hash;
 
 function otpFor(Employee $employee, string $purpose, string $code = '123456'): OtpCode
@@ -189,4 +190,14 @@ describe('change password and logout', function () {
         $this->withToken($token)->getJson('/api/v1/me')->assertForbidden()->assertJsonPath('error_code', 'account_suspended');
         expect($employee->tokens()->count())->toBe(0);
     });
+});
+
+it('returns the public app info without a token', function () {
+    Settings::set(['privacy_policy_url' => 'https://whiba.test/privacy']);
+
+    $this->getJson('/api/v1/app/info', ['Accept-Language' => 'ar'])
+        ->assertOk()
+        ->assertJsonPath('data.privacy_policy_url', 'https://whiba.test/privacy')
+        ->assertJsonPath('data.company.name', 'وهيبة')
+        ->assertJsonPath('data.currency', 'EGP');
 });

@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Enums\AttendanceMethod;
 use App\Enums\AttendanceStatus;
+use App\Enums\CustodyCategory;
+use App\Enums\CustodyCondition;
 use App\Enums\DocumentCategory;
 use App\Enums\IncentiveType;
 use App\Enums\ItemStatus;
@@ -82,15 +84,6 @@ class DemoDataSeeder extends Seeder
             'grace_minutes' => 0,
         ]);
 
-        Shift::query()->create([
-            'name' => 'دوام مسائي 14–22',
-            'period' => ShiftPeriod::Evening,
-            'start_time' => '14:00:00',
-            'end_time' => '22:00:00',
-            'work_days' => [0, 1, 2, 3, 4],
-            'grace_minutes' => 0,
-        ]);
-
         $site = AttendanceSite::query()->create([
             'name_ar' => 'المقر الرئيسي',
             'name_en' => 'Main office',
@@ -100,18 +93,6 @@ class DemoDataSeeder extends Seeder
             'timezone' => 'Africa/Cairo',
             'is_active' => true,
             'qr_mode' => QrMode::Rotating,
-            'qr_rotation_seconds' => 30,
-        ]);
-
-        AttendanceSite::query()->create([
-            'name_ar' => 'فرع التجمع',
-            'name_en' => 'New Cairo branch',
-            'latitude' => 30.0074,
-            'longitude' => 31.4913,
-            'radius_meters' => 30,
-            'timezone' => 'Africa/Cairo',
-            'is_active' => true,
-            'qr_mode' => QrMode::Static,
             'qr_rotation_seconds' => 30,
         ]);
 
@@ -142,7 +123,28 @@ class DemoDataSeeder extends Seeder
         $this->septemberPayslip($ahmed, $loan);
         $this->requests($ahmed, $others[0], $loan);
         $this->documents($ahmed);
+        $this->custody($ahmed);
         $this->notifications($ahmed);
+    }
+
+    /**
+     * The custody items shown in the app's sample: a laptop and an access card.
+     */
+    private function custody(Employee $ahmed): void
+    {
+        $ahmed->custodyItems()->create([
+            'name_ar' => 'لابتوب Dell Latitude 5420', 'name_en' => 'Dell Latitude 5420 laptop',
+            'category' => CustodyCategory::Laptop, 'serial_number' => 'DL-5420-88731',
+            'received_at' => '2022-02-01', 'condition' => CustodyCondition::Good,
+            'handed_by' => $this->users[User::RoleHr]->id,
+        ]);
+
+        $ahmed->custodyItems()->create([
+            'name_ar' => 'كارت دخول المبنى', 'name_en' => 'Building access card',
+            'category' => CustodyCategory::AccessCard, 'serial_number' => null,
+            'received_at' => '2022-02-01', 'condition' => CustodyCondition::NeedsMaintenance,
+            'handed_by' => $this->users[User::RoleHr]->id,
+        ]);
     }
 
     private function users(): void

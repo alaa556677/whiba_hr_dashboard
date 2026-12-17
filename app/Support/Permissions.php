@@ -32,6 +32,7 @@ class Permissions
         'penalty_rules' => 'Penalty rules',
         'loans' => 'Advances',
         'documents' => 'Documents',
+        'custody' => 'Custody',
         'policy' => 'Company policy',
         'notifications' => 'Employee notifications',
         'settings' => 'Settings',
@@ -80,7 +81,7 @@ class Permissions
             User::RoleSuperAdmin => [],
             User::RoleHr => [
                 ...$for(['employees', 'departments', 'job_titles', 'shifts', 'attendance_sites', 'attendance', 'attendance_scans',
-                    'requests', 'leave_types', 'leave_balances', 'public_holidays', 'documents', 'policy', 'notifications',
+                    'requests', 'leave_types', 'leave_balances', 'public_holidays', 'documents', 'custody', 'policy', 'notifications',
                     'penalty_rules', 'deductions', 'activity_log']),
                 ...$for(['payslips', 'loans', 'incentives'], ['view', 'export']),
                 'requests.view_all', 'requests.view_confidential', 'requests.approve_hr',

@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\EmployeeResource\Pages;
 
+use App\Enums\EmployeeStatus;
 use App\Filament\Resources\EmployeeResource;
 use App\Models\Employee;
 use App\Services\Employees\EmployeeAccountService;
 use Filament\Actions;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditEmployee extends EditRecord
@@ -36,6 +38,13 @@ class EditEmployee extends EditRecord
      */
     protected function afterSave(): void
     {
+        /** @var Employee $employee */
+        $employee = $this->record;
+
+        if ($employee->status !== EmployeeStatus::Active && $warning = EmployeeResource::custodyWarning($employee)) {
+            Notification::make()->warning()->title($warning)->persistent()->send();
+        }
+
         if ($this->passwordChanged) {
             /** @var Employee $employee */
             $employee = $this->record;

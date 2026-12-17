@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AppInfoController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CustodyController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\LeaveController;
@@ -17,6 +19,8 @@ use Illuminate\Support\Facades\Route;
 | Mobile API (spec 6). Employees only; no register endpoint (admins create employees).
 */
 Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::get('app/info', AppInfoController::class)->name('app.info');
+
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
         Route::post('login', 'login')->middleware('throttle:login')->name('login');
         Route::post('otp/send', 'otpSend')->middleware('throttle:otp')->name('otp.send');
@@ -75,6 +79,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('documents/{document}/download', [DocumentController::class, 'download'])->whereNumber('document')->name('documents.download');
 
         Route::get('policy', PolicyController::class)->name('policy');
+
+        Route::get('custody', CustodyController::class)->name('custody');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');

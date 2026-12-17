@@ -60,6 +60,10 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'job_title', type: 'string', example: 'محاسب أول'),
     new OA\Property(property: 'department', type: 'string', example: 'الإدارة المالية'),
     new OA\Property(property: 'hire_date', type: 'string', format: 'date', example: '2021-03-01'),
+    new OA\Property(property: 'company', description: 'The company (attendance site) the employee works at; falls back to the company name in the settings', properties: [
+        new OA\Property(property: 'id', type: 'string', format: 'uuid', nullable: true),
+        new OA\Property(property: 'name', type: 'string', example: 'وهيبة'),
+    ], type: 'object'),
     new OA\Property(property: 'direct_manager', properties: [
         new OA\Property(property: 'id', type: 'integer', example: 2),
         new OA\Property(property: 'name', type: 'string', example: 'خالد سمير'),
@@ -69,6 +73,16 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'language', type: 'string', enum: ['ar', 'en']),
     new OA\Property(property: 'notifications_enabled', type: 'boolean'),
     new OA\Property(property: 'must_change_password', type: 'boolean'),
+], type: 'object')]
+#[OA\Schema(schema: 'CustodyItem', properties: [
+    new OA\Property(property: 'id', type: 'integer', example: 1),
+    new OA\Property(property: 'name', type: 'string', example: 'لابتوب Dell Latitude 5420'),
+    new OA\Property(property: 'category', type: 'string', enum: ['laptop', 'phone', 'vehicle', 'access_card', 'other']),
+    new OA\Property(property: 'category_label', type: 'string', example: 'لابتوب'),
+    new OA\Property(property: 'serial_number', type: 'string', example: 'DL-5420-88731', nullable: true),
+    new OA\Property(property: 'received_at', type: 'string', format: 'date', example: '2024-03-10'),
+    new OA\Property(property: 'condition', type: 'string', enum: ['good', 'needs_maintenance']),
+    new OA\Property(property: 'condition_label', type: 'string', example: 'سليمة'),
 ], type: 'object')]
 #[OA\Schema(schema: 'AuthToken', properties: [
     new OA\Property(property: 'token', type: 'string', example: '1|abcdef…'),

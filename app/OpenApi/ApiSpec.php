@@ -21,6 +21,8 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Documents')]
 #[OA\Tag(name: 'Policy')]
 #[OA\Tag(name: 'Notifications')]
+#[OA\Tag(name: 'Custody', description: 'Items handed to the employee')]
+#[OA\Tag(name: 'App', description: 'Public app info (no token)')]
 #[OA\Parameter(
     parameter: 'AcceptLanguage',
     name: 'Accept-Language',

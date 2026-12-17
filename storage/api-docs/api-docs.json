@@ -12,6 +12,79 @@
         }
     ],
     "paths": {
+        "/app/info": {
+            "get": {
+                "tags": [
+                    "App"
+                ],
+                "summary": "Public app info (company, privacy policy link)",
+                "description": "No token needed: the login screen reads it.",
+                "operationId": "appInfo",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Envelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "company": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string",
+                                                                    "example": "وهيبة"
+                                                                },
+                                                                "logo_url": {
+                                                                    "type": "string",
+                                                                    "nullable": true
+                                                                }
+                                                            }
+                                                        },
+                                                        "privacy_policy_url": {
+                                                            "type": "string",
+                                                            "nullable": true,
+                                                            "example": "https://example.com/privacy"
+                                                        },
+                                                        "currency": {
+                                                            "type": "string",
+                                                            "example": "EGP"
+                                                        },
+                                                        "languages": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "example": [
+                                                                "ar",
+                                                                "en"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/attendance/sites": {
             "get": {
                 "tags": [
@@ -1069,6 +1142,65 @@
                                                 "data": {
                                                     "type": "object",
                                                     "nullable": true
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/custody": {
+            "get": {
+                "tags": [
+                    "Custody"
+                ],
+                "summary": "Items in my custody",
+                "description": "Only items the employee still holds; returned items stay in the dashboard history. Handing over or reporting a problem is done with HR, not from the app.",
+                "operationId": "custody",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/AcceptLanguage"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Envelope"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "items": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/CustodyItem"
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -2765,6 +2897,11 @@
                                                                     "type": "string",
                                                                     "example": "EGP"
                                                                 },
+                                                                "net_salary": {
+                                                                    "type": "number",
+                                                                    "description": "Net of the latest payslip (or a live estimate), so the app can show \"installment = X% of your net salary\"",
+                                                                    "example": 14350
+                                                                },
                                                                 "open_loan": {
                                                                     "oneOf": [
                                                                         {
@@ -3761,6 +3898,18 @@
                         "type": "string",
                         "example": "Morning"
                     },
+                    "period": {
+                        "type": "string",
+                        "enum": [
+                            "morning",
+                            "evening"
+                        ],
+                        "example": "morning"
+                    },
+                    "period_label": {
+                        "type": "string",
+                        "example": "دوام صباحي"
+                    },
                     "start_time": {
                         "type": "string",
                         "example": "09:00"
@@ -3843,6 +3992,21 @@
                         "format": "date",
                         "example": "2021-03-01"
                     },
+                    "company": {
+                        "type": "object",
+                        "description": "The company (attendance site) the employee works at; falls back to the company name in the settings",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "nullable": true
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "وهيبة"
+                            }
+                        }
+                    },
                     "direct_manager": {
                         "type": "object",
                         "nullable": true,
@@ -3887,6 +4051,54 @@
                     },
                     "must_change_password": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "CustodyItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "لابتوب Dell Latitude 5420"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "laptop",
+                            "phone",
+                            "vehicle",
+                            "access_card",
+                            "other"
+                        ]
+                    },
+                    "category_label": {
+                        "type": "string",
+                        "example": "لابتوب"
+                    },
+                    "serial_number": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "DL-5420-88731"
+                    },
+                    "received_at": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2024-03-10"
+                    },
+                    "condition": {
+                        "type": "string",
+                        "enum": [
+                            "good",
+                            "needs_maintenance"
+                        ]
+                    },
+                    "condition_label": {
+                        "type": "string",
+                        "example": "سليمة"
                     }
                 }
             },
@@ -4220,8 +4432,7 @@
                             "annual",
                             "casual",
                             "sick",
-                            "unpaid",
-                            "emergency"
+                            "unpaid"
                         ]
                     },
                     "from_date": {
@@ -5057,6 +5268,14 @@
         },
         {
             "name": "Notifications"
+        },
+        {
+            "name": "Custody",
+            "description": "Items handed to the employee"
+        },
+        {
+            "name": "App",
+            "description": "Public app info (no token)"
         }
     ]
 }

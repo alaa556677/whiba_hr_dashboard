@@ -131,7 +131,7 @@ describe('payroll:generate', function () {
 
 it('schedules the daily and yearly jobs in Cairo time', function () {
     $events = collect(app(Schedule::class)->events())
-        ->mapWithKeys(fn (Event $event): array => [str($event->command)->afterLast('artisan" ')->toString() => $event]);
+        ->mapWithKeys(fn (Event $event): array => [str($event->command)->afterLast('artisan')->trim("'\" ")->toString() => $event]);
 
     expect($events->keys()->all())->toContain('attendance:close-day', 'documents:expiry-alerts', 'holidays:upcoming-alerts', 'leaves:yearly-reset')
         ->and($events['attendance:close-day']->expression)->toBe('30 0 * * *')

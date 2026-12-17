@@ -216,6 +216,7 @@ describe('read and cancel', function () {
             ->assertJsonPath('data.direct_manager.name', 'Khaled Samir')
             ->assertJsonPath('data.permissions.allowed', 2)
             ->assertJsonPath('data.advance.installment_choices', [3, 6, 10, 12])
+            ->assertJsonStructure(['data' => ['advance' => ['net_salary']]])
             ->assertJsonStructure(['data' => ['leave_types', 'colleagues', 'correction_deadline', 'appealable_deductions']]);
     });
 

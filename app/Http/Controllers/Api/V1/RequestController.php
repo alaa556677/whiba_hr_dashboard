@@ -21,7 +21,9 @@ use App\OpenApi\EnvelopeResponse;
 use App\OpenApi\ErrorResponse;
 use App\OpenApi\LangHeader;
 use App\Services\Leaves\LeaveService;
+use App\Services\Payroll\PayrollService;
 use App\Services\Requests\RequestService;
+use App\Support\Format;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -34,7 +36,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RequestController extends Controller
 {
-    public function __construct(private RequestService $requests, private LeaveService $leaves) {}
+    public function __construct(private RequestService $requests, private LeaveService $leaves, private PayrollService $payroll) {}
 
     #[OA\Get(
         path: '/requests',
@@ -189,6 +191,7 @@ class RequestController extends Controller
                     new OA\Property(property: 'max_amount', type: 'number', example: 10000),
                     new OA\Property(property: 'installment_choices', type: 'array', items: new OA\Items(type: 'integer'), example: [3, 6, 10, 12]),
                     new OA\Property(property: 'currency', type: 'string', example: 'EGP'),
+                    new OA\Property(property: 'net_salary', description: 'Net of the latest payslip (or a live estimate), so the app can show "installment = X% of your net salary"', type: 'number', example: 14350),
                     new OA\Property(property: 'open_loan', ref: '#/components/schemas/Loan', nullable: true),
                 ], type: 'object'),
                 new OA\Property(property: 'colleagues', type: 'array', items: new OA\Items(properties: [
@@ -247,6 +250,7 @@ class RequestController extends Controller
                 'max_amount' => Settings::float('advance_max_amount'),
                 'installment_choices' => array_map('intval', (array) Settings::get('advance_installment_choices')),
                 'currency' => Settings::currency(),
+                'net_salary' => Format::money($employee->payslips()->latest('id')->value('net') ?? $this->payroll->estimate($employee, $now)['net']),
                 'open_loan' => $employee->activeLoan ? (new LoanResource($employee->activeLoan))->resolve($request) : null,
             ];
         }

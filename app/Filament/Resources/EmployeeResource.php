@@ -93,7 +93,8 @@ class EmployeeResource extends BaseResource
                 Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema([
                     TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
                     TextInput::make('badge_id')->label(__('Badge ID'))->maxLength(50)->unique(ignoreRecord: true),
-                    Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required(),
+                    Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required()
+                        ->hint(fn (?Employee $record): ?string => static::custodyWarning($record))->hintColor('warning')->hintIcon(fn (?Employee $record): ?string => static::custodyWarning($record) ? 'heroicon-o-exclamation-triangle' : null),
                     Select::make('department_id')->label(__('Department'))
                         ->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())
                         ->searchable()->live(),
@@ -272,7 +273,7 @@ class EmployeeResource extends BaseResource
             $actionClass::make('suspend')->label(__('Suspend account'))->icon('heroicon-o-no-symbol')->color('danger')
                 ->visible(fn (Employee $record): bool => $canUpdate($record) && $record->status === EmployeeStatus::Active)
                 ->requiresConfirmation()
-                ->modalDescription(__('The employee is logged out of every device and cannot use the app.'))
+                ->modalDescription(fn (Employee $record): string => trim(__('The employee is logged out of every device and cannot use the app.').' '.static::custodyWarning($record)))
                 ->action(function (Employee $record): void {
                     app(EmployeeAccountService::class)->suspend($record);
                     Notification::make()->success()->title(__('Account suspended'))->send();
@@ -294,12 +295,23 @@ class EmployeeResource extends BaseResource
         ];
     }
 
+    /**
+     * Warning shown when an employee who still holds custody items is suspended or terminated (guide 2.1).
+     */
+    public static function custodyWarning(?Employee $employee): ?string
+    {
+        $count = $employee?->exists ? $employee->custodyItems()->held()->count() : 0;
+
+        return $count > 0 ? __('Still holds :count custody items', ['count' => $count]) : null;
+    }
+
     public static function getRelations(): array
     {
         return [
             RelationManagers\LeaveBalancesRelationManager::class,
             RelationManagers\DocumentsRelationManager::class,
             RelationManagers\LoansRelationManager::class,
+            RelationManagers\CustodyItemsRelationManager::class,
             RelationManagers\AttendanceRecordsRelationManager::class,
             RelationManagers\RequestsRelationManager::class,
         ];

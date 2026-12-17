@@ -127,3 +127,6 @@ admin@whiba.test
 hr@whiba.test
 finance@whiba.test
 manager@whiba.test
+
+https://whibahrtest.udytech.com/api/documentation
+https://whibahrtest.udytech.com/api/v1/

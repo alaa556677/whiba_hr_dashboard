@@ -82,6 +82,14 @@ class Settings
         return (string) self::get('currency');
     }
 
+    /**
+     * The company name from the settings, in the current locale.
+     */
+    public static function companyName(): string
+    {
+        return (string) self::get('company_name_'.(app()->getLocale() === 'en' ? 'en' : 'ar'));
+    }
+
     public static function timezone(): string
     {
         return (string) self::get('timezone');
