@@ -7,6 +7,7 @@ use App\Http\Responses\ApiResponse;
 use App\OpenApi\EnvelopeResponse;
 use App\OpenApi\LangHeader;
 use App\Support\Settings;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
@@ -40,10 +41,13 @@ class AppInfoController extends Controller
     {
         $logo = Settings::get('company_logo');
 
+        /** @var FilesystemAdapter $publicDisk */
+        $publicDisk = Storage::disk('public');
+
         return ApiResponse::success([
             'company' => [
                 'name' => Settings::companyName(),
-                'logo_url' => $logo ? Storage::disk('public')->url($logo) : null,
+                'logo_url' => $logo ? $publicDisk->url($logo) : null,
             ],
             'privacy_policy_url' => Settings::get('privacy_policy_url') ?: null,
             'currency' => Settings::currency(),

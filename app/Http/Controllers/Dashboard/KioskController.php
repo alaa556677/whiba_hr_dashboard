@@ -9,6 +9,7 @@ use App\Services\Attendance\QrCodeService;
 use App\Services\Pdf\PdfRenderer;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -86,13 +87,16 @@ class KioskController extends Controller
     {
         $logo = Settings::get('company_logo');
 
+        /** @var FilesystemAdapter $publicDisk */
+        $publicDisk = Storage::disk('public');
+
         return view('kiosk', [
             'site' => $site,
             'codeUrl' => $codeUrl,
             'refreshSeconds' => $site->qr_mode === QrMode::Static ? 3600 : max(5, $site->qr_rotation_seconds),
             'company' => Settings::get('company_name_ar'),
             'companyEn' => Settings::get('company_name_en'),
-            'logo' => $logo ? Storage::disk('public')->url($logo) : null,
+            'logo' => $logo ? $publicDisk->url($logo) : null,
             'initialSvg' => $this->qrCodes->svg($this->qrCodes->content($site)),
         ]);
     }

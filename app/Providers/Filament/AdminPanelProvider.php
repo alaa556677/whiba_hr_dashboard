@@ -21,6 +21,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
@@ -78,6 +79,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.language-switch'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.open-date-pickers'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -108,8 +110,10 @@ class AdminPanelProvider extends PanelProvider
     {
         try {
             $logo = Settings::get('company_logo');
+            /** @var FilesystemAdapter $publicDisk */
+            $publicDisk = Storage::disk('public');
 
-            return $logo ? Storage::disk('public')->url($logo) : null;
+            return $logo ? $publicDisk->url($logo) : null;
         } catch (Throwable) {
             return null;
         }
