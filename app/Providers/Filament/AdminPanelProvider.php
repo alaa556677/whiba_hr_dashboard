@@ -79,7 +79,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.language-switch'))
-            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.open-date-pickers'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.form-helpers'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

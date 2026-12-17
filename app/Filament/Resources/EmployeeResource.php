@@ -70,7 +70,7 @@ class EmployeeResource extends BaseResource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return ['first_name', 'last_name', 'employee_code', 'badge_id', 'username', 'phone', 'email'];
+        return ['first_name', 'last_name', 'employee_code', 'username', 'phone', 'email'];
     }
 
     public static function form(Form $form): Form
@@ -114,7 +114,6 @@ class EmployeeResource extends BaseResource
     {
         return [
             TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
-            TextInput::make('badge_id')->label(__('Badge ID'))->maxLength(50)->unique(ignoreRecord: true),
             Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required()
                 ->hint(fn (?Employee $record): ?string => static::custodyWarning($record))->hintColor('warning')->hintIcon(fn (?Employee $record): ?string => static::custodyWarning($record) ? 'heroicon-o-exclamation-triangle' : null),
             Select::make('department_id')->label(__('Department'))

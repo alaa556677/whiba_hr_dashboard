@@ -25,7 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
  * with Sanctum bearer tokens; they are created by admins (no registration).
  */
 #[Fillable([
-    'employee_code', 'badge_id', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'avatar',
+    'employee_code', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'avatar',
     'job_title_id', 'department_id', 'manager_id', 'hire_date', 'shift_id', 'attendance_site_id', 'status', 'basic_salary', 'allowances',
     'payment_method', 'bank_name', 'bank_account_last4', 'national_id', 'national_id_expires_at', 'insured_wage',
     'language', 'notifications_enabled', 'fcm_token', 'last_login_at',

@@ -19,7 +19,7 @@ use Throwable;
 /**
  * Bulk import of employees from Excel. The first row holds the column names, in English
  * (employee_code, username, first_name, last_name, full_name, email, phone, company, department,
- * job_title, manager, hire_date, badge_id, basic_salary, insured_wage, national_id, payment_method,
+ * job_title, manager, hire_date, basic_salary, insured_wage, national_id, payment_method,
  * bank_name, bank_account_last4, shift) or as exported by Odoo in Arabic ("اسم الموظف", "الشركة",
  * "رقم تسجيل الموظف", …; see HEADERS). Other columns are ignored.
  *
@@ -62,9 +62,6 @@ class EmployeeImporter implements ToCollection
         'رقم تسجيل الموظف' => 'employee_code',
         'كود الموظف' => 'employee_code',
         'registration number of the employee' => 'employee_code',
-        'معرّف الشارة' => 'badge_id',
-        'معرف الشارة' => 'badge_id',
-        'badge id' => 'badge_id',
         'الرقم القومي' => 'national_id',
         'رقم الهوية' => 'national_id',
         'الراتب' => 'basic_salary',
@@ -203,7 +200,7 @@ class EmployeeImporter implements ToCollection
             [$data['first_name'], $data['last_name']] = $this->splitName((string) $data['full_name']);
         }
 
-        foreach (['employee_code', 'badge_id', 'national_id', 'phone', 'username'] as $field) {
+        foreach (['employee_code', 'national_id', 'phone', 'username'] as $field) {
             if (isset($data[$field]) && is_float($data[$field]) && floor($data[$field]) === $data[$field]) {
                 $data[$field] = (string) (int) $data[$field];
             } elseif (isset($data[$field])) {
@@ -228,7 +225,6 @@ class EmployeeImporter implements ToCollection
 
         $employee->fill(array_filter([
             'username' => $data['username'] ?? null,
-            'badge_id' => $data['badge_id'] ?? null,
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'] ?? ($isNew ? '' : null),
             'email' => isset($data['email']) ? mb_strtolower((string) $data['email']) : null,
@@ -365,7 +361,7 @@ class EmployeeImporter implements ToCollection
 
     private function describe(QueryException $exception): string
     {
-        foreach (['email' => 'Email', 'phone' => 'Phone', 'badge_id' => 'Badge ID', 'username' => 'Username'] as $column => $label) {
+        foreach (['email' => 'Email', 'phone' => 'Phone', 'username' => 'Username'] as $column => $label) {
             if (str_contains($exception->getMessage(), $column)) {
                 return __('The :field is already used by another employee.', ['field' => __($label)]);
             }

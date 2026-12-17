@@ -33,7 +33,7 @@ class ListEmployees extends ListRecords
                 ->visible(fn (): bool => Gate::allows('create', Employee::class))
                 ->form([
                     Placeholder::make('columns')->label(__('Columns'))
-                        ->content(new HtmlString(e(__('The Odoo employee export works as it is: اسم الموظف، البريد الإلكتروني للعمل، الشركة، القسم، المدير، المنصب الوظيفي، تاريخ أول عقد، رقم تسجيل الموظف، معرّف الشارة. English column names also work:')).'<br><code dir="ltr">employee_code, full_name, first_name, last_name, email, phone, company, department, job_title, manager, hire_date, badge_id, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
+                        ->content(new HtmlString(e(__('The Odoo employee export works as it is: اسم الموظف، البريد الإلكتروني للعمل، الشركة، القسم، المدير، المنصب الوظيفي، تاريخ أول عقد، رقم تسجيل الموظف. English column names also work:')).'<br><code dir="ltr">employee_code, full_name, first_name, last_name, email, phone, company, department, job_title, manager, hire_date, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
                     Fields::uploadWithButton(
                         FileUpload::make('file')->label(__('Excel file'))->disk('local')->directory('imports')
                             ->acceptedFileTypes([

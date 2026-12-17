@@ -42,7 +42,6 @@ it('imports the Odoo export with its Arabic columns', function () {
         ->first_name->toBe('عبد الرحمن')
         ->last_name->toBe('سامي فؤاد')
         ->email->toBe('sami.test@example.com')
-        ->badge_id->toBe('041263237606')
         ->username->toBe('1001')
         ->and($first->hire_date->toDateString())->toBe('2026-08-17')
         ->and($first->attendance_site_id)->toBe($company->id)

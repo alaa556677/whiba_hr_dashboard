@@ -241,3 +241,15 @@
 .whiba-label-with-action > .grid > .flex:first-child {
     justify-content: flex-start;
 }
+
+/* Number fields (salary, amounts, …) are plain boxes to type in, without the up/down arrows. */
+.fi-body input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.fi-body input[type="number"]::-webkit-inner-spin-button,
+.fi-body input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
