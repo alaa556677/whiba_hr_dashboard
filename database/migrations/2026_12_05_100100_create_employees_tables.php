@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('email')->nullable()->unique();
             $table->string('phone')->nullable()->unique();
             $table->string('password');
-            $table->boolean('must_change_password')->default(true);
             $table->string('avatar')->nullable();
             $table->foreignId('job_title_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
@@ -51,24 +50,10 @@ return new class extends Migration
             $table->boolean('is_active')->default(true)->after('password');
             $table->string('locale', 2)->default('ar')->after('is_active');
         });
-
-        Schema::create('otp_codes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
-            $table->string('purpose');
-            $table->string('code_hash');
-            $table->string('reset_token_hash')->nullable()->index();
-            $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('expires_at');
-            $table->timestamp('verified_at')->nullable();
-            $table->timestamp('consumed_at')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('otp_codes');
         Schema::table('users', function (Blueprint $table) {
             $table->dropConstrainedForeignId('employee_id');
             $table->dropColumn(['is_active', 'locale']);

@@ -45,10 +45,38 @@ it('creates an employee with the username and password the admin chose', functio
 
     expect($employee->company)->not->toBeNull()
         ->and($employee->username)->toBe('ahmed.m')
-        ->and(Hash::check('Welcome2026', $employee->password))->toBeTrue()
-        ->and($employee->must_change_password)->toBeTrue();
+        ->and(Hash::check('Welcome2026', $employee->password))->toBeTrue();
 
     $this->postJson('/api/v1/auth/login', ['login' => 'ahmed.m', 'password' => 'Welcome2026', 'device_name' => 'Pixel'])->assertOk();
+});
+
+it('hands over custody items while adding the employee', function () {
+    Livewire::test(CreateEmployee::class)
+        ->fillForm(newEmployeeForm())
+        ->set('data.custodyItems', [
+            'laptop' => [
+                'name_ar' => 'لابتوب',
+                'name_en' => 'Laptop',
+                'category' => 'other',
+                'serial_number' => 'SN-1',
+                'received_at' => '2026-01-01',
+                'condition' => 'good',
+            ],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $employee = Employee::query()->where('employee_code', 'EMP-2001')->sole();
+
+    expect($employee->custodyItems)->toHaveCount(1)
+        ->and($employee->custodyItems->first()->name_en)->toBe('Laptop')
+        ->and($employee->custodyItems->first()->handed_by)->toBe(auth()->id());
+});
+
+it('saves the employee only from the last step of the wizard', function () {
+    Livewire::test(CreateEmployee::class)
+        ->assertSeeText(__('Save employee'))
+        ->assertDontSeeText(__('filament-panels::resources/pages/create-record.form.actions.create_another.label'));
 });
 
 it('requires a unique, valid username and a strong password', function () {

@@ -7,6 +7,7 @@ use App\Filament\Resources\IncentiveResource\Pages;
 use App\Filament\Support\Exports;
 use App\Filament\Support\Fields;
 use App\Models\Incentive;
+use App\Models\User;
 use App\Services\Payroll\IncentiveService;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -22,6 +23,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Incentives & bonuses (spec 7.11). Approved ones are added to the month's payslip.
@@ -78,10 +80,10 @@ class IncentiveResource extends BaseResource
             ->headerActions([Exports::header(Incentive::class, 'incentives')])
             ->actions([
                 Action::make('approve')->label(__('Approve'))->icon('heroicon-o-check')->color('success')
-                    ->visible(fn (Incentive $record): bool => ! $record->isApproved() && auth()->user()->can('approve', $record))
+                    ->visible(fn (Incentive $record): bool => ! $record->isApproved() && Gate::allows('approve', $record))
                     ->requiresConfirmation()
                     ->action(function (Incentive $record): void {
-                        app(IncentiveService::class)->approve($record, auth()->user());
+                        app(IncentiveService::class)->approve($record, User::current());
                         Notification::make()->success()->title(__('Approved and the employee was notified'))->send();
                     }),
                 Tables\Actions\EditAction::make()->visible(fn (Incentive $record): bool => ! $record->isApproved()),
@@ -90,10 +92,10 @@ class IncentiveResource extends BaseResource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     BulkAction::make('approve_selected')->label(__('Approve selected'))->icon('heroicon-o-check')
-                        ->visible(fn (): bool => auth()->user()->can('incentives.approve'))
+                        ->visible(fn (): bool => Gate::allows('incentives.approve'))
                         ->requiresConfirmation()
                         ->action(function (Collection $records): void {
-                            $records->each(fn (Incentive $record) => app(IncentiveService::class)->approve($record, auth()->user()));
+                            $records->each(fn (Incentive $record) => app(IncentiveService::class)->approve($record, User::current()));
                             Notification::make()->success()->title(__(':count approved', ['count' => $records->count()]))->send();
                         })
                         ->deselectRecordsAfterCompletion(),

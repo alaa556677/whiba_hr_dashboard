@@ -22,6 +22,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Custody (guide 2.1): hand an item to an employee, update its condition, record its return.
@@ -80,7 +82,7 @@ class CustodyItemResource extends BaseResource
      */
     public static function fillHandedBy(array $data): array
     {
-        $data['handed_by'] ??= auth()->id();
+        $data['handed_by'] ??= Auth::id();
 
         return $data;
     }
@@ -95,7 +97,7 @@ class CustodyItemResource extends BaseResource
                 ->label(__('Record return'))
                 ->icon('heroicon-o-arrow-uturn-left')
                 ->color('warning')
-                ->visible(fn (CustodyItem $record): bool => ! $record->isReturned() && auth()->user()->can('update', $record))
+                ->visible(fn (CustodyItem $record): bool => ! $record->isReturned() && Gate::allows('update', $record))
                 ->form([
                     DatePicker::make('returned_at')->label(__('Returned at'))->default(now())->required(),
                     Select::make('condition')->label(__('Condition'))->options(CustodyCondition::options())->required()
@@ -103,7 +105,7 @@ class CustodyItemResource extends BaseResource
                     Textarea::make('notes')->label(__('Notes'))->default(fn (CustodyItem $record): ?string => $record->notes),
                 ])
                 ->action(function (CustodyItem $record, array $data): void {
-                    $record->update([...$data, 'returned_to' => auth()->id()]);
+                    $record->update([...$data, 'returned_to' => Auth::id()]);
                     Notification::make()->success()->title(__('Custody returned'))->send();
                 }),
             Tables\Actions\EditAction::make(),

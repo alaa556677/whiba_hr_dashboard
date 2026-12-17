@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\EmployeeRequestResource;
 use App\Filament\Support\Fields;
 use App\Models\EmployeeRequest;
+use App\Models\User;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -24,7 +25,7 @@ class PendingRequests extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn () => EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), auth()->user())->latest())
+            ->query(fn () => EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), User::current())->latest())
             ->paginated([5])
             ->columns([
                 Fields::employeeColumn(),

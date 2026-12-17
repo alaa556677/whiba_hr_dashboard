@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Late minutes this month per department.
@@ -24,7 +25,7 @@ class LatenessByDepartmentChart extends ChartWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('attendance.view') ?? false;
+        return Gate::allows('attendance.view') ?? false;
     }
 
     protected function getData(): array

@@ -31,6 +31,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use Throwable;
 
@@ -54,7 +55,7 @@ class EmployeeRequestResource extends BaseResource
 
     public static function getNavigationBadge(): ?string
     {
-        $user = auth()->user();
+        $user = User::current();
 
         if (! $user) {
             return null;
@@ -77,7 +78,7 @@ class EmployeeRequestResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()->with(['employee.department', 'steps']);
-        $user = auth()->user();
+        $user = User::current();
 
         if ($user === null || $user->isSuperAdmin()) {
             return $query;
@@ -176,13 +177,13 @@ class EmployeeRequestResource extends BaseResource
             ->label(__('Approve'))
             ->icon('heroicon-o-check')
             ->color('success')
-            ->visible(fn (EmployeeRequest $record): bool => auth()->user()->can('approve', $record))
+            ->visible(fn (EmployeeRequest $record): bool => Gate::allows('approve', $record))
             ->modalHeading(fn (EmployeeRequest $record): string => __('Approve request #:id', ['id' => $record->id]))
             ->form([
                 Textarea::make('note')->label(__('Note (optional)'))->maxLength(1000),
             ])
             ->action(function (EmployeeRequest $record, array $data): void {
-                static::run(fn () => app(RequestService::class)->approve($record, auth()->user(), $data['note'] ?? null), __('Request approved'));
+                static::run(fn () => app(RequestService::class)->approve($record, User::current(), $data['note'] ?? null), __('Request approved'));
             });
     }
 
@@ -195,13 +196,13 @@ class EmployeeRequestResource extends BaseResource
             ->label(__('Reject'))
             ->icon('heroicon-o-x-mark')
             ->color('danger')
-            ->visible(fn (EmployeeRequest $record): bool => auth()->user()->can('approve', $record))
+            ->visible(fn (EmployeeRequest $record): bool => Gate::allows('approve', $record))
             ->modalHeading(fn (EmployeeRequest $record): string => __('Reject request #:id', ['id' => $record->id]))
             ->form([
                 Textarea::make('note')->label(__('Reason'))->required()->maxLength(1000),
             ])
             ->action(function (EmployeeRequest $record, array $data): void {
-                static::run(fn () => app(RequestService::class)->reject($record, auth()->user(), $data['note']), __('Request rejected'));
+                static::run(fn () => app(RequestService::class)->reject($record, User::current(), $data['note']), __('Request rejected'));
             });
     }
 
@@ -214,7 +215,7 @@ class EmployeeRequestResource extends BaseResource
     {
         $isOpenCertificate = fn (EmployeeRequest $record): bool => $record->type === RequestType::Certificate
             && $record->status === RequestStatus::Approved
-            && auth()->user()->can('requests.approve_hr');
+            && Gate::allows('requests.approve_hr');
 
         return [
             Action::make('upload_certificate')

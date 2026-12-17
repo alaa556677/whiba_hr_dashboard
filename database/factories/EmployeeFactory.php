@@ -28,7 +28,6 @@ class EmployeeFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'phone' => '+2010'.fake()->unique()->numerify('########'),
             'password' => static::$password ??= Hash::make('Password1!'),
-            'must_change_password' => false,
             'hire_date' => now()->subYears(2)->toDateString(),
             'status' => EmployeeStatus::Active,
             'basic_salary' => 10000,
@@ -61,10 +60,5 @@ class EmployeeFactory extends Factory
     public function suspended(): static
     {
         return $this->state(fn (): array => ['status' => EmployeeStatus::Suspended]);
-    }
-
-    public function mustChangePassword(): static
-    {
-        return $this->state(fn (): array => ['must_change_password' => true]);
     }
 }

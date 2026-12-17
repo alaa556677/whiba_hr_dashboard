@@ -10,6 +10,7 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Illuminate\Support\Facades\Gate;
 
 class ManagePolicySections extends ManageRecords
 {
@@ -22,7 +23,7 @@ class ManagePolicySections extends ManageRecords
                 ->label(__('Publish new version'))
                 ->icon('heroicon-o-megaphone')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()->can('update', new PolicySection))
+                ->visible(fn (): bool => Gate::allows('update', new PolicySection))
                 ->form([
                     TextInput::make('version')->label(__('Version'))->required()
                         ->default(fn (): string => (string) ((int) Settings::get('policy_version') + 1)),

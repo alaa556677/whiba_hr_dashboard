@@ -10,6 +10,7 @@ use App\Filament\Support\Fields;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSite;
 use App\Models\LeaveType;
+use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
@@ -26,6 +27,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Attendance log (spec 7.7): one record per employee per day, filters, manual
@@ -78,7 +80,7 @@ class AttendanceRecordResource extends BaseResource
         }
 
         $record->notes = trim(($record->notes ? $record->notes."\n" : '').$note);
-        $record->edited_by = auth()->id();
+        $record->edited_by = Auth::id();
 
         return app(AttendanceCalculator::class)->recompute($record);
     }
@@ -147,7 +149,7 @@ class AttendanceRecordResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
-        $user = auth()->user();
+        $user = User::current();
 
         if ($user && $user->isTeamScoped() && $user->employee_id) {
             $query->whereHas('employee', fn (Builder $query) => $query->where('manager_id', $user->employee_id));

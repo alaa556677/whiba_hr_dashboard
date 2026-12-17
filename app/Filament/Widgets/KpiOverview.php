@@ -9,10 +9,12 @@ use App\Filament\Resources\EmployeeRequestResource;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\Loan;
+use App\Models\User;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Gate;
 
 class KpiOverview extends StatsOverviewWidget
 {
@@ -34,7 +36,7 @@ class KpiOverview extends StatsOverviewWidget
 
         $pendingQuery = EmployeeRequestResource::getEloquentQuery()->where('status', RequestStatus::Pending);
         $pending = (clone $pendingQuery)->count();
-        $awaitingMe = auth()->user() ? EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), auth()->user())->count() : 0;
+        $awaitingMe = User::current() ? EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), User::current())->count() : 0;
 
         $trend = collect(range(6, 0))->map(fn (int $days): int => AttendanceRecord::query()
             ->whereDate('date', CarbonImmutable::parse($today)->subDays($days)->toDateString())
@@ -54,7 +56,7 @@ class KpiOverview extends StatsOverviewWidget
                 ->url(EmployeeRequestResource::getUrl('index')),
         ];
 
-        if (auth()->user()?->can('loans.view')) {
+        if (Gate::allows('loans.view')) {
             $stats[] = Stat::make(__('Open advances'), number_format((float) Loan::query()->where('status', LoanStatus::Active)->sum('remaining_amount')).' '.Settings::currency())
                 ->description(__(':count active advances', ['count' => Loan::query()->where('status', LoanStatus::Active)->count()]))
                 ->icon('heroicon-o-banknotes');

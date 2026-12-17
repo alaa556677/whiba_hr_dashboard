@@ -17,6 +17,8 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Payslip lines. Lines added by hand survive regeneration; taxes and insurance
@@ -36,7 +38,7 @@ class ItemsRelationManager extends RelationManager
         /** @var Payslip $payslip */
         $payslip = $this->getOwnerRecord();
 
-        return $payslip->period->isLocked() || ! auth()->user()->can('payroll.update');
+        return $payslip->period->isLocked() || ! Gate::allows('payroll.update');
     }
 
     public function form(Form $form): Form
@@ -70,7 +72,7 @@ class ItemsRelationManager extends RelationManager
             'code' => $data['code'] ?? 'manual_'.$category->value,
             'is_manual' => true,
             'status' => ItemStatus::Active,
-            'approved_by' => auth()->id(),
+            'approved_by' => Auth::id(),
             'approved_at' => now(),
         ];
     }

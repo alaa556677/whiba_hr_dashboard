@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Employees (spec 7.2): personal / job / salary tabs, account actions and
@@ -76,75 +77,104 @@ class EmployeeResource extends BaseResource
     {
         return $form->schema([
             Tabs::make('employee')->columnSpanFull()->persistTabInQueryString()->tabs([
-                Tabs\Tab::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema([
-                    TextInput::make('first_name')->label(__('First name'))->required()->maxLength(100),
-                    TextInput::make('last_name')->label(__('Last name'))->required()->maxLength(100),
-                    TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true),
-                    TextInput::make('email')->label(__('Email'))->email()->maxLength(150)->unique(ignoreRecord: true),
-                    TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
-                    DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
-                    Select::make('language')->label(__('App language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required(),
-                    Fields::uploadWithButton(
-                        FileUpload::make('avatar')->label(__('Photo'))->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048)->grow(false),
-                        __('Upload photo'),
-                    ),
-                ]),
+                Tabs\Tab::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema(static::personalFields()),
                 Tabs\Tab::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(static::accountFields()),
-                Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema([
-                    TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
-                    TextInput::make('badge_id')->label(__('Badge ID'))->maxLength(50)->unique(ignoreRecord: true),
-                    Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required()
-                        ->hint(fn (?Employee $record): ?string => static::custodyWarning($record))->hintColor('warning')->hintIcon(fn (?Employee $record): ?string => static::custodyWarning($record) ? 'heroicon-o-exclamation-triangle' : null),
-                    Select::make('department_id')->label(__('Department'))
-                        ->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())
-                        ->searchable()->live(),
-                    Select::make('job_title_id')->label(__('Job title'))
-                        ->options(fn (): array => JobTitle::query()->pluck(JobTitle::localizedColumn(), 'id')->all())
-                        ->searchable(),
-                    Select::make('manager_id')->label(__('Direct manager'))
-                        ->relationship('manager', 'first_name', fn (Builder $query, ?Employee $record) => $query->when($record, fn ($query) => $query->whereKeyNot($record->id)))
-                        ->getOptionLabelFromRecordUsing(fn (Employee $record): string => "{$record->full_name} · {$record->employee_code}")
-                        ->searchable(['first_name', 'last_name', 'employee_code']),
-                    DatePicker::make('hire_date')->label(__('Hire date')),
-                    Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
-                    Select::make('attendance_site_id')->label(__('Company'))
-                        ->helperText(__('The employee can only record attendance with this company\'s QR code.'))
-                        ->relationship('company', AttendanceSite::localizedColumn('name'))
-                        ->searchable()->preload()->required(),
-                ]),
+                Tabs\Tab::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema(static::jobFields()),
                 Tabs\Tab::make(__('Salary'))->icon('heroicon-o-banknotes')->columns(2)
-                    ->visible(fn (): bool => auth()->user()->can('payroll.view') || auth()->user()->can('employees.update'))
-                    ->schema([
-                        TextInput::make('basic_salary')->label(__('Basic salary'))->numeric()->minValue(0)->default(0)->required(),
-                        TextInput::make('insured_wage')->label(__('Insured wage'))->numeric()->minValue(0)->default(0)
-                            ->helperText(__('Social insurance is calculated on this amount.')),
-                        Repeater::make('allowances')->label(__('Allowances'))->columnSpanFull()->columns(4)
-                            ->schema([
-                                TextInput::make('code')->label(__('Code'))->required()->default('allowance'),
-                                TextInput::make('name_ar')->label(__('Name (Arabic)'))->required(),
-                                TextInput::make('name_en')->label(__('Name (English)'))->required(),
-                                TextInput::make('amount')->label(__('Amount'))->numeric()->minValue(0)->required(),
-                            ])
-                            ->defaultItems(0)->reorderable(false)->addable(false)
-                            ->extraFieldWrapperAttributes(['class' => 'whiba-label-with-action'])
-                            ->hintAction(FormAction::make('addAllowance')
-                                ->label(__('Add allowance'))
-                                ->icon('heroicon-o-plus')
-                                ->button()->color('gray')->size(ActionSize::Small)
-                                ->action(function (Repeater $component): void {
-                                    $newUuid = $component->generateUuid();
-                                    $items = $component->getState() ?? [];
-                                    $items[$newUuid] = [];
-                                    $component->state($items);
-                                    $component->getChildComponentContainer($newUuid)->fill();
-                                    $component->callAfterStateUpdated();
-                                })),
-                        Select::make('payment_method')->label(__('Payment method'))->options(PaymentMethod::options())->default(PaymentMethod::BankTransfer->value)->required(),
-                        TextInput::make('bank_name')->label(__('Bank name'))->maxLength(100),
-                        TextInput::make('bank_account_last4')->label(__('Account last 4 digits'))->maxLength(4)->regex('/^\d{4}$/'),
-                    ]),
+                    ->visible(fn (): bool => static::canManageSalary())
+                    ->schema(static::salaryFields()),
             ]),
         ]);
+    }
+
+    /**
+     * @return list<Component>
+     */
+    public static function personalFields(): array
+    {
+        return [
+            TextInput::make('first_name')->label(__('First name'))->required()->maxLength(100),
+            TextInput::make('last_name')->label(__('Last name'))->required()->maxLength(100),
+            TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true),
+            TextInput::make('email')->label(__('Email'))->email()->maxLength(150)->unique(ignoreRecord: true),
+            TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
+            DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
+            Select::make('language')->label(__('App language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar')->required(),
+            Fields::uploadWithButton(
+                FileUpload::make('avatar')->label(__('Photo'))->image()->avatar()->disk('public')->directory('avatars')->maxSize(2048)->grow(false),
+                __('Upload photo'),
+            ),
+        ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    public static function jobFields(): array
+    {
+        return [
+            TextInput::make('employee_code')->label(__('Employee code'))->required()->maxLength(30)->unique(ignoreRecord: true),
+            TextInput::make('badge_id')->label(__('Badge ID'))->maxLength(50)->unique(ignoreRecord: true),
+            Select::make('status')->label(__('Status'))->options(EmployeeStatus::options())->default(EmployeeStatus::Active->value)->required()
+                ->hint(fn (?Employee $record): ?string => static::custodyWarning($record))->hintColor('warning')->hintIcon(fn (?Employee $record): ?string => static::custodyWarning($record) ? 'heroicon-o-exclamation-triangle' : null),
+            Select::make('department_id')->label(__('Department'))
+                ->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())
+                ->searchable()->live(),
+            Select::make('job_title_id')->label(__('Job title'))
+                ->options(fn (): array => JobTitle::query()->pluck(JobTitle::localizedColumn(), 'id')->all())
+                ->searchable(),
+            Select::make('manager_id')->label(__('Direct manager'))
+                ->relationship('manager', 'first_name', fn (Builder $query, ?Employee $record) => $query->when($record, fn ($query) => $query->whereKeyNot($record->id)))
+                ->getOptionLabelFromRecordUsing(fn (Employee $record): string => "{$record->full_name} · {$record->employee_code}")
+                ->searchable(['first_name', 'last_name', 'employee_code']),
+            DatePicker::make('hire_date')->label(__('Hire date')),
+            Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all()),
+            Select::make('attendance_site_id')->label(__('Company'))
+                ->helperText(__('The employee can only record attendance with this company\'s QR code.'))
+                ->relationship('company', AttendanceSite::localizedColumn('name'))
+                ->searchable()->preload()->required(),
+        ];
+    }
+
+    /**
+     * @return list<Component>
+     */
+    public static function salaryFields(): array
+    {
+        return [
+            TextInput::make('basic_salary')->label(__('Basic salary'))->numeric()->minValue(0)->default(0)->required(),
+            TextInput::make('insured_wage')->label(__('Insured wage'))->numeric()->minValue(0)->default(0)
+                ->helperText(__('Social insurance is calculated on this amount.')),
+            Repeater::make('allowances')->label(__('Allowances'))->columnSpanFull()->columns(4)
+                ->schema([
+                    TextInput::make('code')->label(__('Code'))->required()->default('allowance'),
+                    TextInput::make('name_ar')->label(__('Name (Arabic)'))->required(),
+                    TextInput::make('name_en')->label(__('Name (English)'))->required(),
+                    TextInput::make('amount')->label(__('Amount'))->numeric()->minValue(0)->required(),
+                ])
+                ->defaultItems(0)->reorderable(false)->addable(false)
+                ->extraFieldWrapperAttributes(['class' => 'whiba-label-with-action'])
+                ->hintAction(FormAction::make('addAllowance')
+                    ->label(__('Add allowance'))
+                    ->icon('heroicon-o-plus')
+                    ->button()->color('gray')->size(ActionSize::Small)
+                    ->action(function (Repeater $component): void {
+                        $newUuid = $component->generateUuid();
+                        $items = $component->getState() ?? [];
+                        $items[$newUuid] = [];
+                        $component->state($items);
+                        $component->getChildComponentContainer($newUuid)->fill();
+                        $component->callAfterStateUpdated();
+                    })),
+            Select::make('payment_method')->label(__('Payment method'))->options(PaymentMethod::options())->default(PaymentMethod::BankTransfer->value)->required(),
+            TextInput::make('bank_name')->label(__('Bank name'))->maxLength(100),
+            TextInput::make('bank_account_last4')->label(__('Account last 4 digits'))->maxLength(4)->regex('/^\d{4}$/'),
+        ];
+    }
+
+    public static function canManageSalary(): bool
+    {
+        return Gate::allows('payroll.view') || Gate::allows('employees.update');
     }
 
     public static function table(Table $table): Table
@@ -165,7 +195,7 @@ class EmployeeResource extends BaseResource
                 TextColumn::make('shift.name')->label(__('Shift'))->toggleable(),
                 TextColumn::make('hire_date')->label(__('Hire date'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('basic_salary')->label(__('Basic salary'))->numeric(2)->sortable()->toggleable(isToggledHiddenByDefault: true)
-                    ->visible(fn (): bool => auth()->user()->can('payroll.view')),
+                    ->visible(fn (): bool => Gate::allows('payroll.view')),
                 TextColumn::make('status')->label(__('Status'))->badge()->sortable(),
                 TextColumn::make('last_login_at')->label(__('Last login'))->since()->toggleable(isToggledHiddenByDefault: true),
             ])
@@ -189,7 +219,7 @@ class EmployeeResource extends BaseResource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     BulkAction::make('assign_shift')->label(__('Assign shift'))->icon('heroicon-o-clock')
-                        ->visible(fn (): bool => auth()->user()->can('employees.update'))
+                        ->visible(fn (): bool => Gate::allows('employees.update'))
                         ->form([Select::make('shift_id')->label(__('Shift'))->options(fn (): array => Shift::query()->pluck('name', 'id')->all())->required()])
                         ->action(function (Collection $records, array $data): void {
                             Employee::query()->whereKey($records->modelKeys())->update(['shift_id' => $data['shift_id']]);
@@ -197,7 +227,7 @@ class EmployeeResource extends BaseResource
                         })
                         ->deselectRecordsAfterCompletion(),
                     BulkAction::make('assign_department')->label(__('Move to department'))->icon('heroicon-o-building-office-2')
-                        ->visible(fn (): bool => auth()->user()->can('employees.update'))
+                        ->visible(fn (): bool => Gate::allows('employees.update'))
                         ->form([Select::make('department_id')->label(__('Department'))->options(fn (): array => Department::query()->pluck(Department::localizedColumn(), 'id')->all())->required()])
                         ->action(fn (Collection $records, array $data) => Employee::query()->whereKey($records->modelKeys())->update(['department_id' => $data['department_id']]))
                         ->deselectRecordsAfterCompletion(),
@@ -251,13 +281,13 @@ class EmployeeResource extends BaseResource
      */
     public static function accountActions(string $actionClass = Action::class): array
     {
-        $canUpdate = fn (Employee $record): bool => auth()->user()->can('update', $record);
+        $canUpdate = fn (Employee $record): bool => Gate::allows('update', $record);
 
         return [
             $actionClass::make('reset_password')->label(__('Reset password'))->icon('heroicon-o-key')
                 ->visible($canUpdate)
                 ->form([
-                    TextInput::make('password')->label(__('Temporary password'))->helperText(__('Leave empty to generate one.'))->minLength(8),
+                    TextInput::make('password')->label(__('New password'))->helperText(__('Leave empty to generate one.'))->minLength(8),
                     Grid::make(2)->schema([
                         Toggle::make('send_sms')->label(__('Send by SMS'))->default(true),
                         Toggle::make('send_email')->label(__('Send by email')),
@@ -267,7 +297,7 @@ class EmployeeResource extends BaseResource
                     $password = app(EmployeeAccountService::class)->resetPassword($record, $data['password'] ?? null, (bool) $data['send_sms'], (bool) $data['send_email']);
                     Notification::make()->success()->persistent()
                         ->title(__('Password reset'))
-                        ->body(__('Temporary password: :password', ['password' => $password]))
+                        ->body(__('New password: :password', ['password' => $password]))
                         ->send();
                 }),
             $actionClass::make('suspend')->label(__('Suspend account'))->icon('heroicon-o-no-symbol')->color('danger')

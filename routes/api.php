@@ -17,25 +17,17 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Mobile API (spec 6). Employees only; no register endpoint (admins create employees).
+| Auth is login and logout only: passwords are set and reset by the admin.
 */
 Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('app/info', AppInfoController::class)->name('app.info');
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
         Route::post('login', 'login')->middleware('throttle:login')->name('login');
-        Route::post('otp/send', 'otpSend')->middleware('throttle:otp')->name('otp.send');
-        Route::post('otp/verify', 'otpVerify')->middleware('throttle:login')->name('otp.verify');
-        Route::post('forgot-password', 'forgotPassword')->middleware('throttle:otp')->name('forgot-password');
-        Route::post('forgot-password/verify', 'forgotPasswordVerify')->middleware('throttle:login')->name('forgot-password.verify');
-        Route::post('reset-password', 'resetPassword')->middleware('throttle:login')->name('reset-password');
-
-        Route::middleware(['auth:sanctum', 'employee.active'])->group(function () {
-            Route::post('change-password', 'changePassword')->name('change-password');
-            Route::post('logout', 'logout')->name('logout');
-        });
+        Route::post('logout', 'logout')->middleware(['auth:sanctum', 'employee.active'])->name('logout');
     });
 
-    Route::middleware(['auth:sanctum', 'employee.active', 'password.changed'])->group(function () {
+    Route::middleware(['auth:sanctum', 'employee.active'])->group(function () {
         Route::get('me', [MeController::class, 'show'])->name('me');
         Route::patch('me/settings', [MeController::class, 'updateSettings'])->name('me.settings');
 

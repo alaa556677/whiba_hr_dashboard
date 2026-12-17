@@ -8,6 +8,7 @@ use App\Services\Payroll\PayrollService;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Support\Facades\Gate;
 
 class ViewPayslip extends ViewRecord
 {
@@ -24,7 +25,7 @@ class ViewPayslip extends ViewRecord
             Action::make('period')->label(__('Payroll month'))->icon('heroicon-o-arrow-uturn-left')->color('gray')
                 ->url(fn (): string => PayrollPeriodResource::getUrl('view', ['record' => $this->record->period])),
             Action::make('regenerate')->label(__('Regenerate'))->icon('heroicon-o-arrow-path')->color('gray')
-                ->visible(fn (): bool => ! $this->record->period->isLocked() && auth()->user()->can('payroll.update'))
+                ->visible(fn (): bool => ! $this->record->period->isLocked() && Gate::allows('payroll.update'))
                 ->requiresConfirmation()
                 ->action(function (): void {
                     app(PayrollService::class)->generateFor($this->record->period, $this->record->employee);

@@ -8,6 +8,7 @@ use App\Filament\Resources\PayrollPeriodResource\Pages;
 use App\Filament\Resources\PayrollPeriodResource\RelationManagers;
 use App\Filament\Support\Exports;
 use App\Models\PayrollPeriod;
+use App\Models\User;
 use App\Services\Payroll\PayrollService;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -23,6 +24,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 use Throwable;
 
@@ -118,27 +120,27 @@ class PayrollPeriodResource extends BaseResource
             Action::make('generate')
                 ->label(fn (PayrollPeriod $record): string => $record->generated_at ? __('Regenerate') : __('Generate payslips'))
                 ->icon('heroicon-o-cog-6-tooth')
-                ->visible(fn (PayrollPeriod $record): bool => ! $record->isLocked() && auth()->user()->can('update', $record))
+                ->visible(fn (PayrollPeriod $record): bool => ! $record->isLocked() && Gate::allows('update', $record))
                 ->requiresConfirmation()
                 ->modalDescription(__('Payslips are rebuilt from salaries, attendance, incentives, deductions and installments. Items added by hand are kept.'))
                 ->action(function (PayrollPeriod $record) use ($run): void {
-                    $run(fn () => app(PayrollService::class)->generate($record, auth()->user()), __('Payslips generated'));
+                    $run(fn () => app(PayrollService::class)->generate($record, User::current()), __('Payslips generated'));
                 }),
             Action::make('approve')
                 ->label(__('Approve payroll'))
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
-                ->visible(fn (PayrollPeriod $record): bool => $record->status === PayrollStatus::InPreparation && auth()->user()->can('approve', $record))
+                ->visible(fn (PayrollPeriod $record): bool => $record->status === PayrollStatus::InPreparation && Gate::allows('approve', $record))
                 ->requiresConfirmation()
                 ->modalDescription(__('After approval the payslips cannot be changed and their PDFs are generated.'))
                 ->action(function (PayrollPeriod $record) use ($run): void {
-                    $run(fn () => app(PayrollService::class)->approve($record, auth()->user()), __('Payroll approved'));
+                    $run(fn () => app(PayrollService::class)->approve($record, User::current()), __('Payroll approved'));
                 }),
             Action::make('mark_paid')
                 ->label(__('Mark as paid'))
                 ->icon('heroicon-o-banknotes')
                 ->color('success')
-                ->visible(fn (PayrollPeriod $record): bool => $record->status === PayrollStatus::Approved && auth()->user()->can('approve', $record))
+                ->visible(fn (PayrollPeriod $record): bool => $record->status === PayrollStatus::Approved && Gate::allows('approve', $record))
                 ->requiresConfirmation()
                 ->modalDescription(__('Every employee is notified that the salary was paid and loan installments are settled.'))
                 ->action(function (PayrollPeriod $record) use ($run): void {
@@ -154,9 +156,9 @@ class PayrollPeriodResource extends BaseResource
                 ->label(__('Bank sheet'))
                 ->icon('heroicon-o-table-cells')
                 ->color('gray')
-                ->visible(fn (PayrollPeriod $record): bool => $record->payslips()->exists() && auth()->user()->can('export', $record))
+                ->visible(fn (PayrollPeriod $record): bool => $record->payslips()->exists() && Gate::allows('export', $record))
                 ->action(fn (PayrollPeriod $record) => Excel::download(new BankSheetExport($record), sprintf('bank-sheet-%d-%02d.xlsx', $record->year, $record->month))),
-            EditAction::make()->visible(fn (PayrollPeriod $record): bool => ! $record->isLocked() && auth()->user()->can('update', $record)),
+            EditAction::make()->visible(fn (PayrollPeriod $record): bool => ! $record->isLocked() && Gate::allows('update', $record)),
         ];
     }
 

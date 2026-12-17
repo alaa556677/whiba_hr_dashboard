@@ -7,6 +7,7 @@ use App\Models\EmployeeDocument;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Support\Facades\Gate;
 
 class ExpiringDocuments extends TableWidget
 {
@@ -19,7 +20,7 @@ class ExpiringDocuments extends TableWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('documents.view') ?? false;
+        return Gate::allows('documents.view') ?? false;
     }
 
     public function table(Table $table): Table

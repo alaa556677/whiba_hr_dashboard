@@ -69,13 +69,6 @@ return [
         'fcm_credentials' => null,
     ],
 
-    'otp' => [
-        'length' => 6,
-        'ttl_minutes' => 5,
-        'max_attempts' => 5,
-        'reset_token_ttl_minutes' => 15,
-    ],
-
     'documents_expiry_alert_days' => 30,
 
     'holidays_alert_days' => 3,

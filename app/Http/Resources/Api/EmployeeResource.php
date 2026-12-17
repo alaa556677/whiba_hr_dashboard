@@ -46,7 +46,6 @@ class EmployeeResource extends JsonResource
             'shift' => $this->shift ? new ShiftResource($this->shift) : null,
             'language' => $this->language,
             'notifications_enabled' => $this->notifications_enabled,
-            'must_change_password' => $this->must_change_password,
         ];
     }
 }

@@ -21,6 +21,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -113,7 +114,7 @@ class AttendanceSiteResource extends BaseResource
                     Action::make('regenerate')->label(__('Regenerate secret'))->icon('heroicon-o-arrow-path')->color('danger')
                         ->requiresConfirmation()
                         ->modalDescription(__('Every printed QR code and kiosk link of this company will stop working.'))
-                        ->visible(fn (AttendanceSite $record): bool => auth()->user()->can('update', $record))
+                        ->visible(fn (AttendanceSite $record): bool => Gate::allows('update', $record))
                         ->action(function (AttendanceSite $record): void {
                             $record->regenerateSecret();
                             Notification::make()->success()->title(__('A new secret was generated.'))->send();

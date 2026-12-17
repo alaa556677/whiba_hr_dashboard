@@ -7,11 +7,13 @@ use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\PublicHoliday;
+use App\Models\User;
 use App\Services\Attendance\AttendanceCalculator;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Live attendance board (spec 7.7): today's status of every active employee,
@@ -48,7 +50,7 @@ class AttendanceBoard extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('attendance.view') ?? false;
+        return Gate::allows('attendance.view') ?? false;
     }
 
     public function mount(): void
@@ -64,7 +66,7 @@ class AttendanceBoard extends Page
         $timezone = Settings::timezone();
         $date = CarbonImmutable::parse($this->date ?: 'today', $timezone);
         $now = CarbonImmutable::now($timezone);
-        $user = auth()->user();
+        $user = User::current();
 
         $employees = Employee::query()
             ->active()

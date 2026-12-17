@@ -15,6 +15,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Illuminate\Support\Facades\Gate;
 
 class ManageDeductions extends ManageRecords
 {
@@ -27,7 +28,7 @@ class ManageDeductions extends ManageRecords
                 ->label(__('Apply penalty rule'))
                 ->icon('heroicon-o-scale')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()->can('create', Deduction::class))
+                ->visible(fn (): bool => Gate::allows('create', Deduction::class))
                 ->form([
                     Fields::employeePicker()->required(),
                     Select::make('rule')->label(__('Violation'))->required()

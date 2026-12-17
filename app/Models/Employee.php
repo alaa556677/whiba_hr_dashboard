@@ -25,7 +25,7 @@ use Laravel\Sanctum\HasApiTokens;
  * with Sanctum bearer tokens; they are created by admins (no registration).
  */
 #[Fillable([
-    'employee_code', 'badge_id', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'must_change_password', 'avatar',
+    'employee_code', 'badge_id', 'username', 'first_name', 'last_name', 'email', 'phone', 'password', 'avatar',
     'job_title_id', 'department_id', 'manager_id', 'hire_date', 'shift_id', 'attendance_site_id', 'status', 'basic_salary', 'allowances',
     'payment_method', 'bank_name', 'bank_account_last4', 'national_id', 'national_id_expires_at', 'insured_wage',
     'language', 'notifications_enabled', 'fcm_token', 'last_login_at',
@@ -35,11 +35,31 @@ class Employee extends Authenticatable
 {
     use HasApiTokens, HasFactory, LogsChanges, SoftDeletes;
 
+    /**
+     * Find an employee by username, email or phone (what the app's login field accepts).
+     */
+    public static function findByLogin(string $login): ?self
+    {
+        $login = mb_strtolower(trim($login));
+
+        if ($login === '') {
+            return null;
+        }
+
+        $phone = preg_replace('/[^\d+]/', '', $login) ?? $login;
+
+        return static::query()
+            ->where(fn (Builder $query) => $query
+                ->where('username', $login)
+                ->orWhere('email', $login)
+                ->when($phone !== '', fn (Builder $query) => $query->orWhere('phone', $phone)))
+            ->first();
+    }
+
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
-            'must_change_password' => 'boolean',
             'hire_date' => 'date',
             'status' => EmployeeStatus::class,
             'basic_salary' => 'decimal:2',

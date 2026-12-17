@@ -21,6 +21,7 @@ use Filament\Tables\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class ShiftResource extends BaseResource
 {
@@ -87,7 +88,7 @@ class ShiftResource extends BaseResource
                 Action::make('assign')
                     ->label(__('Assign to employees'))
                     ->icon('heroicon-o-user-group')
-                    ->visible(fn (): bool => auth()->user()->can('employees.update'))
+                    ->visible(fn (): bool => Gate::allows('employees.update'))
                     ->form([
                         Select::make('employee_ids')->label(__('Employees'))->multiple()->required()
                             ->options(fn (): array => Employee::query()->active()->orderBy('first_name')->get()->mapWithKeys(fn (Employee $employee) => [$employee->id => "{$employee->full_name} · {$employee->employee_code}"])->all())

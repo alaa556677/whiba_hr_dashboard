@@ -24,6 +24,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Advances (spec 7.13): schedule, early payment and closing.
@@ -104,7 +105,7 @@ class LoanResource extends BaseResource
             Action::make('early_payment')
                 ->label(__('Early payment'))
                 ->icon('heroicon-o-forward')
-                ->visible(fn (Loan $record): bool => $record->status === LoanStatus::Active && auth()->user()->can('update', $record))
+                ->visible(fn (Loan $record): bool => $record->status === LoanStatus::Active && Gate::allows('update', $record))
                 ->form(fn (Loan $record): array => [
                     TextInput::make('amount')->label(__('Amount'))->numeric()->minValue(0.01)->maxValue($record->remaining_amount)->default($record->remaining_amount)->required(),
                     Select::make('method')->label(__('Method'))->required()->default('cash')
@@ -122,7 +123,7 @@ class LoanResource extends BaseResource
                 ->label(__('Close advance'))
                 ->icon('heroicon-o-lock-closed')
                 ->color('danger')
-                ->visible(fn (Loan $record): bool => $record->status === LoanStatus::Active && auth()->user()->can('update', $record))
+                ->visible(fn (Loan $record): bool => $record->status === LoanStatus::Active && Gate::allows('update', $record))
                 ->requiresConfirmation()
                 ->modalDescription(__('Open installments are removed and the advance is closed.'))
                 ->action(function (Loan $record): void {

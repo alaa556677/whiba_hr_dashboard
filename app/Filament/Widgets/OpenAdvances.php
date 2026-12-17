@@ -9,6 +9,7 @@ use App\Models\Loan;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
+use Illuminate\Support\Facades\Gate;
 
 class OpenAdvances extends TableWidget
 {
@@ -21,7 +22,7 @@ class OpenAdvances extends TableWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('loans.view') ?? false;
+        return Gate::allows('loans.view') ?? false;
     }
 
     public function table(Table $table): Table

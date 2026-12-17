@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class PayslipsRelationManager extends RelationManager
 {
@@ -45,7 +46,7 @@ class PayslipsRelationManager extends RelationManager
                 Tables\Actions\Action::make('open')->label(__('Review'))->icon('heroicon-o-pencil-square')
                     ->url(fn (Payslip $record): string => PayslipResource::getUrl('view', ['record' => $record])),
                 Tables\Actions\Action::make('regenerate')->label(__('Regenerate'))->icon('heroicon-o-arrow-path')->color('gray')
-                    ->visible(fn (Payslip $record): bool => ! $this->getOwnerRecord()->isLocked() && auth()->user()->can('payroll.update'))
+                    ->visible(fn (Payslip $record): bool => ! $this->getOwnerRecord()->isLocked() && Gate::allows('payroll.update'))
                     ->action(function (Payslip $record): void {
                         app(PayrollService::class)->generateFor($this->getOwnerRecord(), $record->employee);
                         Notification::make()->success()->title(__('Payslip regenerated'))->send();

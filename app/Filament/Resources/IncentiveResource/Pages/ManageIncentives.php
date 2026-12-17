@@ -8,6 +8,7 @@ use App\Filament\Support\Fields;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Incentive;
+use App\Models\User;
 use App\Services\Payroll\IncentiveService;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -19,6 +20,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Get;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ManageIncentives extends ManageRecords
 {
@@ -31,7 +34,7 @@ class ManageIncentives extends ManageRecords
                 ->label(__('Bulk add'))
                 ->icon('heroicon-o-user-group')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()->can('create', Incentive::class))
+                ->visible(fn (): bool => Gate::allows('create', Incentive::class))
                 ->form([
                     Select::make('target')->label(__('Employees'))->live()->required()->default('department')
                         ->options(['all' => __('All employees'), 'department' => __('A department'), 'employees' => __('Selected employees')]),
@@ -46,7 +49,7 @@ class ManageIncentives extends ManageRecords
                     TextInput::make('title_en')->label(__('Title (English)'))->required(),
                     DatePicker::make('month')->label(__('Payroll month'))->default(now()->startOfMonth())->required(),
                     Toggle::make('approve')->label(__('Approve now and notify'))
-                        ->visible(fn (): bool => auth()->user()->can('incentives.approve')),
+                        ->visible(fn (): bool => Gate::allows('incentives.approve')),
                 ])
                 ->action(function (array $data): void {
                     $ids = match ($data['target']) {
@@ -62,7 +65,7 @@ class ManageIncentives extends ManageRecords
                         $data['title_en'],
                         (float) $data['amount'],
                         CarbonImmutable::parse($data['month']),
-                        auth()->user(),
+                        User::current(),
                         (bool) ($data['approve'] ?? false),
                     );
 
@@ -71,7 +74,7 @@ class ManageIncentives extends ManageRecords
             CreateAction::make()->mutateFormDataUsing(fn (array $data): array => [
                 ...$data,
                 'month' => CarbonImmutable::parse($data['month'])->startOfMonth()->toDateString(),
-                'created_by' => auth()->id(),
+                'created_by' => Auth::id(),
             ]),
         ];
     }

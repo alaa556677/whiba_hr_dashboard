@@ -21,6 +21,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -74,7 +75,7 @@ class EmployeeDocumentResource extends BaseResource
         }
 
         $data['uploaded_by_type'] ??= EmployeeDocument::UploadedByAdmin;
-        $data['uploaded_by'] ??= auth()->id();
+        $data['uploaded_by'] ??= Auth::id();
 
         return $data;
     }

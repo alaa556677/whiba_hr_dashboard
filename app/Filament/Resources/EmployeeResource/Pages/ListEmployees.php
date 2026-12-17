@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Maatwebsite\Excel\Facades\Excel;
@@ -29,7 +30,7 @@ class ListEmployees extends ListRecords
                 ->label(__('Import from Excel'))
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()->can('create', Employee::class))
+                ->visible(fn (): bool => Gate::allows('create', Employee::class))
                 ->form([
                     Placeholder::make('columns')->label(__('Columns'))
                         ->content(new HtmlString(e(__('The Odoo employee export works as it is: اسم الموظف، البريد الإلكتروني للعمل، الشركة، القسم، المدير، المنصب الوظيفي، تاريخ أول عقد، رقم تسجيل الموظف، معرّف الشارة. English column names also work:')).'<br><code dir="ltr">employee_code, full_name, first_name, last_name, email, phone, company, department, job_title, manager, hire_date, badge_id, basic_salary, insured_wage, national_id, payment_method, bank_name, bank_account_last4, shift</code>')),
@@ -55,7 +56,7 @@ class ListEmployees extends ListRecords
                         ->body(new HtmlString(collect([
                             $importer->errors ? '<b>'.__('Errors').'</b><br>'.implode('<br>', array_map('e', $importer->errors)) : null,
                             $importer->createdCompanies ? '<b>'.__('New companies (inactive until you set their location)').'</b><br>'.implode('<br>', array_map('e', $importer->createdCompanies)) : null,
-                            $passwords ? '<b>'.__('Temporary passwords').'</b><br>'.$passwords : null,
+                            $passwords ? '<b>'.__('Employee passwords').'</b><br>'.$passwords : null,
                         ])->filter()->join('<br><br>')))
                         ->status($importer->errors ? 'warning' : 'success')
                         ->persistent()

@@ -39,13 +39,8 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinute(5)->by(mb_strtolower((string) ($request->input('login') ?? $request->input('phone'))).'|'.$request->ip()),
+            Limit::perMinute(5)->by(mb_strtolower((string) $request->input('login')).'|'.$request->ip()),
             Limit::perMinute(20)->by($request->ip()),
-        ]);
-
-        RateLimiter::for('otp', fn (Request $request) => [
-            Limit::perMinute(3)->by((string) ($request->input('phone') ?? $request->input('login'))),
-            Limit::perHour(10)->by($request->ip()),
         ]);
 
         RateLimiter::for('scan', fn (Request $request) => Limit::perMinute(10)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));

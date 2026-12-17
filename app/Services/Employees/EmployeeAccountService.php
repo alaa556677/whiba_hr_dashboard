@@ -16,7 +16,7 @@ class EmployeeAccountService
     public function __construct(private SmsSender $sms) {}
 
     /**
-     * A readable temporary password that meets the API password rules.
+     * A readable generated password that meets the password rules.
      */
     public function temporaryPassword(): string
     {
@@ -24,14 +24,13 @@ class EmployeeAccountService
     }
 
     /**
-     * Set a temporary password (typed or generated), require a change at next login,
-     * log out every device and optionally send it by SMS and/or email.
+     * Set a new password (typed or generated), log out every device and optionally send it by SMS and/or email.
      */
     public function resetPassword(Employee $employee, ?string $password = null, bool $sendSms = false, bool $sendEmail = false): string
     {
         $password = filled($password) ? $password : $this->temporaryPassword();
 
-        $employee->forceFill(['password' => $password, 'must_change_password' => true])->save();
+        $employee->forceFill(['password' => $password])->save();
         $employee->revokeAllTokens();
 
         $this->sendCredentials($employee, $password, $sendSms, $sendEmail);

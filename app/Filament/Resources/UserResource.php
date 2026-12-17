@@ -47,7 +47,7 @@ class UserResource extends BaseResource
                 ->helperText(fn (string $operation): ?string => $operation === 'edit' ? __('Leave empty to keep the current password.') : null),
             Select::make('roles')->label(__('Roles'))->relationship('roles', 'name')->multiple()->preload()
                 ->getOptionLabelFromRecordUsing(fn ($record): string => __(str($record->name)->replace('_', ' ')->title()->toString()))
-                ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
+                ->disabled(fn (?User $record): bool => $record?->is(User::current()) ?? false),
             Select::make('employee_id')->label(__('Linked employee'))
                 ->helperText(__('Needed for managers: requests of this employee\'s direct reports reach this user.'))
                 ->relationship('employee', 'first_name')
@@ -55,7 +55,7 @@ class UserResource extends BaseResource
                 ->searchable(['first_name', 'last_name', 'employee_code'])->preload(),
             Select::make('locale')->label(__('Dashboard language'))->options(['ar' => 'العربية', 'en' => 'English'])->default('ar'),
             Toggle::make('is_active')->label(__('Active'))->default(true)
-                ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
+                ->disabled(fn (?User $record): bool => $record?->is(User::current()) ?? false),
         ])->columns(2);
     }
 
@@ -77,7 +77,7 @@ class UserResource extends BaseResource
             ->headerActions([Exports::header(User::class, 'admin-users')])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()->visible(fn (User $record): bool => ! $record->is(auth()->user())),
+                Tables\Actions\DeleteAction::make()->visible(fn (User $record): bool => ! $record->is(User::current())),
             ]);
     }
 

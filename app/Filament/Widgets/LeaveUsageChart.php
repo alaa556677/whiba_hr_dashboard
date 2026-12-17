@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Models\LeaveBalance;
 use App\Models\LeaveType;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Leave days used this year per leave type.
@@ -22,7 +23,7 @@ class LeaveUsageChart extends ChartWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('leave_balances.view') ?? false;
+        return Gate::allows('leave_balances.view') ?? false;
     }
 
     protected function getData(): array

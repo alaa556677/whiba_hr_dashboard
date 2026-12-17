@@ -12,6 +12,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 class RequestsRelationManager extends RelationManager
 {
@@ -26,7 +27,7 @@ class RequestsRelationManager extends RelationManager
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query->when(
-                ! auth()->user()->can('requests.view_confidential'),
+                ! Gate::allows('requests.view_confidential'),
                 fn ($query) => $query->where('is_confidential', false),
             ))
             ->columns([

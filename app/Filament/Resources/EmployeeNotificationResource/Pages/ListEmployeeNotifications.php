@@ -15,6 +15,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ListEmployeeNotifications extends ListRecords
 {
@@ -26,7 +28,7 @@ class ListEmployeeNotifications extends ListRecords
             Action::make('send')
                 ->label(__('Send notification'))
                 ->icon('heroicon-o-paper-airplane')
-                ->visible(fn (): bool => auth()->user()->can('create', EmployeeNotification::class))
+                ->visible(fn (): bool => Gate::allows('create', EmployeeNotification::class))
                 ->form([
                     Select::make('audience')->label(__('Send to'))->live()->required()->default('all')
                         ->options(['all' => __('All employees'), 'department' => __('A department'), 'employee' => __('One employee')]),
@@ -56,7 +58,7 @@ class ListEmployeeNotifications extends ListRecords
                             'body_ar' => $data['body_ar'] ?? null,
                             'body_en' => $data['body_en'] ?? null,
                         ],
-                        auth()->id(),
+                        Auth::id(),
                     );
 
                     Notification::make()->success()

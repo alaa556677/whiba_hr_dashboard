@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -32,6 +33,16 @@ class User extends Authenticatable implements FilamentUser
     public const RoleFinance = 'finance';
 
     public const RoleManager = 'manager';
+
+    /**
+     * The signed-in dashboard user, typed so editors and static analysis know its methods.
+     */
+    public static function current(): ?self
+    {
+        $user = Auth::user();
+
+        return $user instanceof self ? $user : null;
+    }
 
     protected function casts(): array
     {

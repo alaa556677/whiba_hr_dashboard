@@ -7,6 +7,7 @@ use App\Models\AttendanceRecord;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Filament\Widgets\ChartWidget;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Present / late / absent over the last 30 days.
@@ -24,7 +25,7 @@ class AttendanceTrendChart extends ChartWidget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('attendance.view') ?? false;
+        return Gate::allows('attendance.view') ?? false;
     }
 
     protected function getData(): array

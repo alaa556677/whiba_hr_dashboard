@@ -45,8 +45,11 @@ class EmployeeImporter implements ToCollection
         'الهاتف المحمول للعمل' => 'phone',
         'هاتف العمل' => 'phone',
         'الموبايل' => 'phone',
+        'رقم التليفون' => 'phone',
+        'رقم الهاتف' => 'phone',
         'work mobile' => 'phone',
         'الشركة' => 'company',
+        'اسم الشركة' => 'company',
         'القسم' => 'department',
         'المدير' => 'manager',
         'المنصب الوظيفي' => 'job_title',
@@ -54,6 +57,7 @@ class EmployeeImporter implements ToCollection
         'job position' => 'job_title',
         'تاريخ أول عقد' => 'hire_date',
         'تاريخ التعيين' => 'hire_date',
+        'تاريخ الالتحاق' => 'hire_date',
         'first contract date' => 'hire_date',
         'رقم تسجيل الموظف' => 'employee_code',
         'كود الموظف' => 'employee_code',
@@ -63,6 +67,8 @@ class EmployeeImporter implements ToCollection
         'badge id' => 'badge_id',
         'الرقم القومي' => 'national_id',
         'رقم الهوية' => 'national_id',
+        'الراتب' => 'basic_salary',
+        'الراتب الأساسي' => 'basic_salary',
         'identification no' => 'national_id',
     ];
 
@@ -245,7 +251,6 @@ class EmployeeImporter implements ToCollection
         if ($isNew) {
             $password = $this->accounts->temporaryPassword();
             $employee->password = $password;
-            $employee->must_change_password = true;
         }
 
         $employee->save();

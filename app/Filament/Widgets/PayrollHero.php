@@ -7,6 +7,7 @@ use App\Filament\Resources\PayrollPeriodResource;
 use App\Models\PayrollPeriod;
 use App\Support\Settings;
 use Filament\Widgets\Widget;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * The app's olive "hero" card for the latest payroll month.
@@ -21,7 +22,7 @@ class PayrollHero extends Widget
 
     public static function canView(): bool
     {
-        return auth()->user()?->can('payroll.view') ?? false;
+        return Gate::allows('payroll.view') ?? false;
     }
 
     /**

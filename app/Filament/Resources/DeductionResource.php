@@ -22,6 +22,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Deductions & penalties (spec 7.12): automatic penalties from the rules and manual deductions.
@@ -82,7 +84,7 @@ class DeductionResource extends BaseResource
             ->headerActions([Exports::header(Deduction::class, 'deductions')])
             ->actions([
                 Action::make('cancel')->label(__('Cancel'))->icon('heroicon-o-x-circle')->color('danger')
-                    ->visible(fn (Deduction $record): bool => $record->status === ItemStatus::Active && auth()->user()->can('update', $record))
+                    ->visible(fn (Deduction $record): bool => $record->status === ItemStatus::Active && Gate::allows('update', $record))
                     ->requiresConfirmation()
                     ->modalDescription(__('The deduction is removed from the next payroll generation.'))
                     ->action(fn (Deduction $record) => $record->update(['status' => ItemStatus::Cancelled])),
@@ -112,7 +114,7 @@ class DeductionResource extends BaseResource
             'month' => $date->startOfMonth()->toDateString(),
             'category' => DeductionCategory::Manual,
             'status' => ItemStatus::Active,
-            'created_by' => auth()->id(),
+            'created_by' => Auth::id(),
         ];
     }
 

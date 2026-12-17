@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureEmployeeIsActive;
-use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\SetApiLocale;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -32,7 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'employee.active' => EnsureEmployeeIsActive::class,
-            'password.changed' => EnsurePasswordChanged::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

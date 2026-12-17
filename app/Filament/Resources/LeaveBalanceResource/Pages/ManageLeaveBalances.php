@@ -10,6 +10,7 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Illuminate\Support\Facades\Gate;
 
 class ManageLeaveBalances extends ManageRecords
 {
@@ -22,7 +23,7 @@ class ManageLeaveBalances extends ManageRecords
                 ->label(__('Yearly reset'))
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
-                ->visible(fn (): bool => auth()->user()->can('update', new LeaveBalance))
+                ->visible(fn (): bool => Gate::allows('update', new LeaveBalance))
                 ->modalDescription(__('Creates the balances of the year for every active employee. Unused annual days can be carried over.'))
                 ->form([
                     TextInput::make('year')->label(__('Year'))->numeric()->default(now()->month === 12 ? now()->year + 1 : now()->year)->required(),

@@ -8,6 +8,7 @@ use App\Filament\Support\Fields;
 use App\Models\AttendanceRecord;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\User;
 use App\Services\Attendance\ManualPunchService;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -68,7 +69,7 @@ class ManageAttendanceRecords extends ManageRecords
                         $data['check_in'] ? substr($data['check_in'], 0, 5) : null,
                         $data['check_out'] ? substr($data['check_out'], 0, 5) : null,
                         $data['note'],
-                        auth()->user(),
+                        User::current(),
                     );
 
                     Notification::make()->success()->title(__('Attendance saved'))->send();

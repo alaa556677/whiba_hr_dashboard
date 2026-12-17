@@ -2,7 +2,7 @@
 
 return [
     'employees' => [
-        'credentials_message' => 'Hello :name, your Whiba HR app login: :login · temporary password: :password. You will be asked to change it at first login.',
+        'credentials_message' => 'Hello :name, your Whiba HR app login: :login · password: :password.',
     ],
     'attendance' => [
         'corrected_by_request' => 'Corrected by punch correction request #:id',

@@ -8,9 +8,11 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeRequest;
 use App\Models\PublicHoliday;
+use App\Models\User;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Team leave calendar (spec 7.9): approved and pending leaves per employee for a month.
@@ -44,7 +46,7 @@ class LeaveCalendar extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('leave_balances.view') ?? false;
+        return Gate::allows('leave_balances.view') ?? false;
     }
 
     public function mount(): void
@@ -69,7 +71,7 @@ class LeaveCalendar extends Page
     {
         $start = CarbonImmutable::parse(($this->month ?: now()->format('Y-m')).'-01');
         $end = $start->endOfMonth();
-        $user = auth()->user();
+        $user = User::current();
         $days = collect(range(1, $start->daysInMonth))->map(fn (int $day): CarbonImmutable => $start->setDay($day));
 
         $requests = EmployeeRequest::query()

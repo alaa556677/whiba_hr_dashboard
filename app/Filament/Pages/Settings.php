@@ -20,6 +20,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Pages\Page;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Company settings (spec 7.18): company, currency, timezone, pay day, policy numbers
@@ -61,7 +62,7 @@ class Settings extends Page implements HasForms
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('viewAny', Setting::class) ?? false;
+        return Gate::allows('viewAny', Setting::class) ?? false;
     }
 
     public function mount(): void
@@ -84,7 +85,7 @@ class Settings extends Page implements HasForms
 
         return $form
             ->statePath('data')
-            ->disabled(fn (): bool => ! auth()->user()->can('settings.update'))
+            ->disabled(fn (): bool => ! Gate::allows('settings.update'))
             ->schema([
                 Tabs::make('settings')->persistTabInQueryString()->tabs([
                     Tabs\Tab::make(__('Company'))->icon('heroicon-o-building-office')->columns(2)->schema([
@@ -145,13 +146,13 @@ class Settings extends Page implements HasForms
     protected function getFormActions(): array
     {
         return [
-            Action::make('save')->label(__('Save'))->submit('save')->visible(fn (): bool => auth()->user()->can('settings.update')),
+            Action::make('save')->label(__('Save'))->submit('save')->visible(fn (): bool => Gate::allows('settings.update')),
         ];
     }
 
     public function save(): void
     {
-        abort_unless(auth()->user()->can('settings.update'), 403);
+        abort_unless(Gate::allows('settings.update'), 403);
 
         $values = $this->form->getState();
 

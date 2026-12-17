@@ -5,6 +5,7 @@ namespace App\Filament\Resources\EmployeeRequestResource\Pages;
 use App\Enums\RequestStatus;
 use App\Enums\RequestType;
 use App\Filament\Resources\EmployeeRequestResource;
+use App\Models\User;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,7 @@ class ListEmployeeRequests extends ListRecords
 
     public function getTabs(): array
     {
-        $user = auth()->user();
+        $user = User::current();
         $pending = EmployeeRequestResource::getEloquentQuery()
             ->where('status', RequestStatus::Pending)
             ->selectRaw('type, count(*) as aggregate')

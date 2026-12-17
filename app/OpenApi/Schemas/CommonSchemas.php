@@ -15,8 +15,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'message', type: 'string', example: 'هذا الرمز قديم، امسح الرمز المعروض على الشاشة مرة أخرى'),
     new OA\Property(property: 'error_code', type: 'string', example: 'expired_code', enum: [
         'validation_error', 'invalid_credentials', 'account_suspended', 'unauthenticated', 'forbidden', 'not_found',
-        'too_many_requests', 'server_error', 'password_change_required', 'invalid_otp', 'invalid_reset_token',
-        'wrong_current_password', 'expired_code', 'invalid_code', 'outside_site', 'fake_location', 'weak_location',
+        'too_many_requests', 'server_error', 'expired_code', 'invalid_code', 'outside_site', 'fake_location', 'weak_location',
         'site_not_allowed', 'already_checked_out', 'insufficient_balance', 'notice_too_short', 'no_working_days',
         'overlapping_request', 'attachment_required', 'permission_limit_reached', 'permission_too_long',
         'deadline_passed', 'loan_not_found', 'amount_exceeds_remaining', 'not_appealable', 'duplicate_appeal',
@@ -72,7 +71,6 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'shift', ref: '#/components/schemas/Shift', nullable: true),
     new OA\Property(property: 'language', type: 'string', enum: ['ar', 'en']),
     new OA\Property(property: 'notifications_enabled', type: 'boolean'),
-    new OA\Property(property: 'must_change_password', type: 'boolean'),
 ], type: 'object')]
 #[OA\Schema(schema: 'CustodyItem', properties: [
     new OA\Property(property: 'id', type: 'integer', example: 1),
@@ -87,7 +85,6 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'AuthToken', properties: [
     new OA\Property(property: 'token', type: 'string', example: '1|abcdef…'),
     new OA\Property(property: 'token_type', type: 'string', example: 'Bearer'),
-    new OA\Property(property: 'must_change_password', type: 'boolean', example: true),
     new OA\Property(property: 'employee', ref: '#/components/schemas/Employee'),
 ], type: 'object')]
 #[OA\Schema(schema: 'Notification', properties: [

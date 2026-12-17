@@ -87,10 +87,36 @@ it('refuses scans at an imported company that has no location yet', function () 
     importOdooRows([['كريم نادر', null, null, 'شركة التجربة', null, null, null, null, null, '1001', null]]);
     $company = AttendanceSite::query()->sole();
     $company->update(['is_active' => true]);
-    actingAsEmployee(tap(Employee::query()->sole())->update(['must_change_password' => false]));
+    actingAsEmployee(Employee::query()->sole());
 
     $this->postJson('/api/v1/attendance/scan', [
         'code' => app(QrCodeService::class)->content($company),
         'latitude' => 30.0444, 'longitude' => 31.2357, 'accuracy' => 10, 'is_mocked' => false,
     ])->assertUnprocessable()->assertJsonPath('error_code', 'invalid_code');
+});
+
+it('imports the HR sheet with its Arabic columns', function () {
+    $importer = app(EmployeeImporter::class);
+
+    $importer->collection(collect([
+        ['كود الموظف', 'اسم الموظف', ' اسم الشركة', 'القسم', 'المنصب الوظيفي', 'تاريخ الالتحاق', 'الراتب', 'رقم الهوية', 'رقم التليفون'],
+        ['7790', 'إبراهيم عبد المنعم عبد الفتاح', 'المتحدة - مصراتة', 'ادارة الحسابات', 'محاسب', '2026-08-17', '100', '119900112233', '915655858'],
+        [null, null, null, null, null, null, null, null, null],
+    ])->map(fn (array $row) => collect($row)));
+
+    expect($importer->errors)->toBe([])
+        ->and($importer->created)->toBe(1);
+
+    $employee = Employee::query()->where('employee_code', '7790')->sole();
+
+    expect($employee)
+        ->first_name->toBe('إبراهيم')
+        ->last_name->toBe('عبد المنعم عبد الفتاح')
+        ->national_id->toBe('119900112233')
+        ->phone->toBe('915655858')
+        ->and($employee->basic_salary)->toEqual('100.00')
+        ->and($employee->hire_date->toDateString())->toBe('2026-08-17')
+        ->and($employee->company->name_ar)->toBe('المتحدة - مصراتة')
+        ->and($employee->department->name_ar)->toBe('ادارة الحسابات')
+        ->and($employee->jobTitle->name_ar)->toBe('محاسب');
 });

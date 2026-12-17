@@ -186,7 +186,6 @@ class DemoDataSeeder extends Seeder
             'phone' => $phone,
             'email' => $email,
             'password' => self::EmployeePassword,
-            'must_change_password' => false,
             'department_id' => $department->id,
             'job_title_id' => $title->id,
             'shift_id' => $shift->id,

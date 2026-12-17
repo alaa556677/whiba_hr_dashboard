@@ -7,6 +7,7 @@ use App\Filament\Support\Exports;
 use App\Filament\Support\Fields;
 use App\Models\LeaveBalance;
 use App\Models\LeaveType;
+use App\Models\User;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -80,7 +81,7 @@ class LeaveBalanceResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
-        $user = auth()->user();
+        $user = User::current();
 
         if ($user && $user->isTeamScoped() && $user->employee_id) {
             $query->whereHas('employee', fn (Builder $query) => $query->where('manager_id', $user->employee_id));
