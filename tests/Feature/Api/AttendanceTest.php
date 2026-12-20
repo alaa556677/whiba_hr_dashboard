@@ -70,7 +70,7 @@ describe('scan', function () {
             ->assertJsonPath('data.ignored', true);
 
         expect(AttendanceRecord::query()->sole()->check_out_at)->toBeNull()
-            ->and(AttendanceScan::query()->latest('id')->first()->result)->toBe(AttendanceScan::ResultIgnored);
+            ->and(AttendanceScan::query()->latest('id')->first()->result)->toBe(AttendanceScan::ResultAccepted);
     });
 
     it('accepts a valid static code', function () {
@@ -106,12 +106,12 @@ describe('scan', function () {
             ->assertJsonPath('error_code', 'invalid_code');
     });
 
-    it('rejects a code older than the allowed age as expired_code', function () {
-        $code = app(QrCodeService::class)->content($this->site, CarbonImmutable::now()->subMinutes(6));
+    it('accepts an old rotating code: codes do not expire', function () {
+        $code = app(QrCodeService::class)->content($this->site, CarbonImmutable::now()->subDays(3));
 
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site, ['code' => $code]))
-            ->assertUnprocessable()
-            ->assertJsonPath('error_code', 'expired_code');
+            ->assertOk()
+            ->assertJsonPath('data.type', 'check_in');
     });
 
     it('rejects a mocked location as fake_location', function () {
@@ -120,40 +120,48 @@ describe('scan', function () {
             ->assertJsonPath('error_code', 'fake_location');
     });
 
-    it('rejects a weak GPS fix as weak_location', function () {
+    it('rejects a weak GPS fix as fake_location with the accuracy message', function () {
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site, ['accuracy' => 150]))
             ->assertUnprocessable()
-            ->assertJsonPath('error_code', 'weak_location');
+            ->assertJsonPath('error_code', 'fake_location')
+            ->assertJsonPath('message', __('api.errors.weak_location', ['meters' => 100]));
+
+        expect(AttendanceScan::query()->sole()->result)->toBe(AttendanceScan::ResultFakeLocation);
     });
 
-    it('rejects a position outside the radius and returns the distance', function () {
+    it('rejects a position outside the radius as fake_location and returns the distance', function () {
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site, ['latitude' => 30.0464]))
             ->assertUnprocessable()
-            ->assertJsonPath('error_code', 'outside_site')
+            ->assertJsonPath('error_code', 'fake_location')
+            ->assertJsonPath('message', __('api.errors.outside_site', ['distance' => 222]))
             ->assertJsonPath('data.distance_meters', 222);
 
         expect(AttendanceScan::query()->sole())
+            ->result->toBe(AttendanceScan::ResultFakeLocation)
             ->distance_meters->toBe(222)
             ->site_id->toBe($this->site->id);
     });
 
-    it('returns 403 site_not_allowed for the QR code of another company', function () {
+    it('rejects the QR code of another company as invalid_code', function () {
         $this->employee->update(['attendance_site_id' => attendanceSite()->id]);
 
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site))
-            ->assertForbidden()
-            ->assertJsonPath('error_code', 'site_not_allowed');
+            ->assertUnprocessable()
+            ->assertJsonPath('error_code', 'invalid_code')
+            ->assertJsonPath('message', __('api.errors.site_not_allowed'));
+
+        expect(AttendanceScan::query()->sole()->result)->toBe(AttendanceScan::ResultInvalidCode);
     });
 
-    it('returns 403 site_not_allowed for an employee without a company', function () {
+    it('rejects a scan by an employee without a company as invalid_code', function () {
         $this->employee->update(['attendance_site_id' => null]);
 
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site))
-            ->assertForbidden()
-            ->assertJsonPath('error_code', 'site_not_allowed');
+            ->assertUnprocessable()
+            ->assertJsonPath('error_code', 'invalid_code');
     });
 
-    it('rejects a third scan after a manual check-out as already_checked_out', function () {
+    it('rejects a third scan after a manual check-out as invalid_code', function () {
         AttendanceRecord::factory()->for($this->employee)->create([
             'date' => '2026-12-02',
             'check_in_at' => '2026-12-02 06:00:00',
@@ -163,7 +171,8 @@ describe('scan', function () {
 
         $this->postJson('/api/v1/attendance/scan', scanBody($this->site))
             ->assertUnprocessable()
-            ->assertJsonPath('error_code', 'already_checked_out');
+            ->assertJsonPath('error_code', 'invalid_code')
+            ->assertJsonPath('message', __('api.errors.already_checked_out'));
     });
 
     it('rejects a missing code with a validation error', function () {

@@ -53,7 +53,7 @@ class CustodyItemResource extends BaseResource
             TextInput::make('name_en')->label(__('Name (English)'))->required()->maxLength(150),
             Select::make('category')->label(__('Category'))->options(CustodyCategory::options())->default(CustodyCategory::Other->value)->required(),
             TextInput::make('serial_number')->label(__('Serial number'))->maxLength(100),
-            DatePicker::make('received_at')->label(__('Received at'))->default(now())->required(),
+            DatePicker::make('received_at')->label(__('Handed over at'))->default(now())->required(),
             Select::make('condition')->label(__('Condition'))->options(CustodyCondition::options())->default(CustodyCondition::Good->value)->required(),
             Textarea::make('notes')->label(__('Notes'))->columnSpanFull(),
         ]));
@@ -65,14 +65,14 @@ class CustodyItemResource extends BaseResource
     public static function columns(bool $withEmployee = true): array
     {
         return array_values(array_filter([
-            $withEmployee ? Fields::employeeColumn() : null,
+            $withEmployee ? Fields::employeeColumn()->sortable(false) : null,
             TextColumn::make(CustodyItem::localizedColumn('name'))->label(__('Item'))->searchable(['name_ar', 'name_en']),
             TextColumn::make('category')->label(__('Category'))->badge()->color('gray'),
             TextColumn::make('serial_number')->label(__('Serial number'))->searchable()->toggleable(),
-            TextColumn::make('received_at')->label(__('Received at'))->date()->sortable(),
+            TextColumn::make('received_at')->label(__('Handed over at'))->date()->sortable(),
+            TextColumn::make('returned_at')->label(__('Received back at'))->date()->sortable()->placeholder('—'),
             TextColumn::make('condition')->label(__('Condition'))->badge(),
             TextColumn::make('handedBy.name')->label(__('Handed by'))->toggleable(isToggledHiddenByDefault: true),
-            TextColumn::make('returned_at')->label(__('Returned at'))->date()->sortable()->placeholder('—'),
         ]));
     }
 
@@ -94,12 +94,12 @@ class CustodyItemResource extends BaseResource
     {
         return [
             Tables\Actions\Action::make('return')
-                ->label(__('Record return'))
+                ->label(__('Receive custody from employee'))
                 ->icon('heroicon-o-arrow-uturn-left')
                 ->color('warning')
                 ->visible(fn (CustodyItem $record): bool => ! $record->isReturned() && Gate::allows('update', $record))
                 ->form([
-                    DatePicker::make('returned_at')->label(__('Returned at'))->default(now())->required(),
+                    DatePicker::make('returned_at')->label(__('Received back at'))->default(now())->required(),
                     Select::make('condition')->label(__('Condition'))->options(CustodyCondition::options())->required()
                         ->default(fn (CustodyItem $record): string => $record->condition->value),
                     Textarea::make('notes')->label(__('Notes'))->default(fn (CustodyItem $record): ?string => $record->notes),

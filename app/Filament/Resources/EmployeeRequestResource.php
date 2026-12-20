@@ -14,6 +14,7 @@ use App\Models\LeaveType;
 use App\Models\User;
 use App\Services\Leaves\LeaveService;
 use App\Services\Requests\RequestService;
+use App\Support\Settings;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -135,16 +136,16 @@ class EmployeeRequestResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('id')->label('#')->sortable(),
-                Fields::employeeColumn(),
-                TextColumn::make('type')->label(__('Type'))->badge()->color('gray')->sortable(),
-                TextColumn::make('title')->label(__('Title'))->description(fn (EmployeeRequest $record): ?string => $record->summary)->wrap()->searchable(),
-                TextColumn::make('status')->label(__('Status'))->badge()->sortable(),
+                TextColumn::make('created_at')->label(__('Submitted'))->dateTime('H:i', Settings::timezone())->sortable()
+                    ->description(fn (EmployeeRequest $record): string => $record->created_at->setTimezone(Settings::timezone())->format('d/m/Y')),
+                Fields::employeeColumn()->sortable(false),
+                TextColumn::make('type')->label(__('Type'))->badge()->color('gray'),
+                TextColumn::make('title')->label(__('The request'))->description(fn (EmployeeRequest $record): ?string => $record->summary)->wrap()->searchable(),
+                TextColumn::make('status')->label(__('Status'))->badge(),
                 TextColumn::make('current_step')->label(__('Current step'))
                     ->formatStateUsing(fn (?RequestStepName $state): ?string => $state ? __('api.steps.'.$state->value) : null)
                     ->placeholder('—'),
                 IconColumn::make('is_confidential')->label(__('Confidential'))->boolean()->trueIcon('heroicon-o-lock-closed')->falseIcon('')->toggleable(),
-                TextColumn::make('created_at')->label(__('Submitted'))->dateTime()->since()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

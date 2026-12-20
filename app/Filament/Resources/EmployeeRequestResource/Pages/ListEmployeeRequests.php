@@ -5,6 +5,7 @@ namespace App\Filament\Resources\EmployeeRequestResource\Pages;
 use App\Enums\RequestStatus;
 use App\Enums\RequestType;
 use App\Filament\Resources\EmployeeRequestResource;
+use App\Filament\Support\FlipsSortDirection;
 use App\Models\User;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
@@ -12,7 +13,16 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListEmployeeRequests extends ListRecords
 {
+    use FlipsSortDirection;
+
     protected static string $resource = EmployeeRequestResource::class;
+
+    /**
+     * Requests open sorted by when they were submitted, newest first.
+     */
+    public ?string $tableSortColumn = 'created_at';
+
+    public ?string $tableSortDirection = 'desc';
 
     public function getTabs(): array
     {

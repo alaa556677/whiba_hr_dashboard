@@ -38,15 +38,11 @@ class KpiOverview extends StatsOverviewWidget
         $pending = (clone $pendingQuery)->count();
         $awaitingMe = User::current() ? EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), User::current())->count() : 0;
 
-        $trend = collect(range(6, 0))->map(fn (int $days): int => AttendanceRecord::query()
-            ->whereDate('date', CarbonImmutable::parse($today)->subDays($days)->toDateString())
-            ->whereNotNull('check_in_at')->count())->all();
-
         $stats = [
             Stat::make(__('Active employees'), $active)->icon('heroicon-o-users'),
             Stat::make(__('Present today'), $present)
                 ->description($active > 0 ? __(':percent% of employees', ['percent' => round($present / $active * 100)]) : null)
-                ->chart($trend)->color('success')->icon('heroicon-o-check-circle'),
+                ->color('success')->icon('heroicon-o-check-circle'),
             Stat::make(__('Late today'), $late)->color('warning')->icon('heroicon-o-clock'),
             Stat::make(__('Absent / on leave'), $absent.' / '.$onLeave)->color('danger')->icon('heroicon-o-x-circle'),
             Stat::make(__('Pending requests'), $pending)

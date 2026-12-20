@@ -4,7 +4,6 @@ namespace App\Services\Notifications;
 
 use App\Enums\NotificationCategory;
 use App\Jobs\SendPushNotification;
-use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmployeeNotification;
 use Illuminate\Support\Str;
@@ -54,24 +53,34 @@ class NotificationService
     }
 
     /**
-     * Admin notification to one employee, a department or everyone (spec 7.15).
+     * Admin notification to everyone, the employees of one company, one department of a company,
+     * or one employee (spec 7.15).
      *
+     * @param  'all'|'company'|'department'|'employee'  $audience
+     * @param  array{company_id?: int|string|null, department_id?: int|string|null, employee_id?: int|string|null}  $target
      * @param  array{title_ar: string, title_en: string, body_ar?: string|null, body_en?: string|null}  $texts
-     * @return int Number of notifications created
+     * @return int Number of employees it reaches (0 when the chosen company or department has no active employees)
      */
-    public function sendToAudience(string $audience, ?int $targetId, NotificationCategory $category, array $texts, ?int $sentBy): int
+    public function sendToAudience(string $audience, array $target, NotificationCategory $category, array $texts, ?int $sentBy): int
     {
         $batch = (string) Str::uuid();
 
         if ($audience === 'all') {
             $this->send(null, $category, $texts, [], $sentBy, $batch);
 
-            return 1;
+            return Employee::query()->active()->count();
         }
 
-        $employees = $audience === 'department'
-            ? Department::query()->findOrFail($targetId)->employees()->active()->get()
-            : Employee::query()->whereKey($targetId)->get();
+        $employees = match ($audience) {
+            'company' => Employee::query()->active()
+                ->where('attendance_site_id', $target['company_id'] ?? null)
+                ->get(),
+            'department' => Employee::query()->active()
+                ->where('attendance_site_id', $target['company_id'] ?? null)
+                ->where('department_id', $target['department_id'] ?? null)
+                ->get(),
+            default => Employee::query()->whereKey($target['employee_id'] ?? null)->get(),
+        };
 
         foreach ($employees as $employee) {
             $this->send($employee, $category, $texts, [], $sentBy, $batch);

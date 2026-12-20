@@ -13,10 +13,10 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'ErrorEnvelope', properties: [
     new OA\Property(property: 'success', type: 'boolean', example: false),
     new OA\Property(property: 'message', type: 'string', example: 'هذا الرمز قديم، امسح الرمز المعروض على الشاشة مرة أخرى'),
-    new OA\Property(property: 'error_code', type: 'string', example: 'expired_code', enum: [
+    new OA\Property(property: 'error_code', type: 'string', example: 'invalid_code', enum: [
         'validation_error', 'invalid_credentials', 'account_suspended', 'unauthenticated', 'forbidden', 'not_found',
-        'too_many_requests', 'server_error', 'expired_code', 'invalid_code', 'outside_site', 'fake_location', 'weak_location',
-        'site_not_allowed', 'already_checked_out', 'insufficient_balance', 'notice_too_short', 'no_working_days',
+        'too_many_requests', 'server_error', 'invalid_code', 'fake_location',
+        'insufficient_balance', 'notice_too_short', 'no_working_days',
         'overlapping_request', 'attachment_required', 'permission_limit_reached', 'permission_too_long',
         'deadline_passed', 'loan_not_found', 'amount_exceeds_remaining', 'not_appealable', 'duplicate_appeal',
         'request_not_pending', 'no_payslip',

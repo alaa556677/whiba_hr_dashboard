@@ -4,16 +4,20 @@
         <div class="whiba-toolbar">
             <div>
                 <label for="board-date">{{ __('Date') }}</label>
-                <input id="board-date" type="date" class="whiba-input" wire:model.live="date">
+                <x-filament::input.wrapper class="whiba-toolbar-field">
+                    <x-filament::input id="board-date" type="date" wire:model.live="date" />
+                </x-filament::input.wrapper>
             </div>
             <div>
                 <label for="board-department">{{ __('Department') }}</label>
-                <select id="board-department" class="whiba-input" wire:model.live="departmentId">
-                    <option value="">{{ __('All departments') }}</option>
-                    @foreach ($this->departments as $id => $name)
-                        <option value="{{ $id }}">{{ $name }}</option>
-                    @endforeach
-                </select>
+                <x-filament::input.wrapper class="whiba-toolbar-field">
+                    <x-filament::input.select id="board-department" wire:model.live="departmentId">
+                        <option value="">{{ __('All departments') }}</option>
+                        @foreach ($this->departments as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
+                    </x-filament::input.select>
+                </x-filament::input.wrapper>
             </div>
             @if ($board['isHoliday'])
                 <span class="whiba-badge whiba-badge-warning">{{ __('Public holiday') }}</span>

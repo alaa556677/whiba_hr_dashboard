@@ -3,7 +3,7 @@
     - a click anywhere in a date / time field opens the browser's picker, not only its calendar icon;
     - scrolling the mouse wheel over a focused number field scrolls the page instead of changing the number.
 --}}
-<script>
+<script data-navigate-once>
     document.addEventListener('click', (event) => {
         const input = event.target.closest('input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"]');
 

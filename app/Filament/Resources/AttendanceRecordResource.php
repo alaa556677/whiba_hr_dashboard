@@ -94,16 +94,17 @@ class AttendanceRecordResource extends BaseResource
             ->formatStateUsing(fn ($state, AttendanceRecord $record): string => $state ? CarbonImmutable::instance($state)->setTimezone($record->timezone())->format('H:i') : '—');
 
         return array_values(array_filter([
-            TextColumn::make('date')->label(__('Date'))->date('D d/m/Y')->sortable(),
-            $withEmployee ? Fields::employeeColumn() : null,
+            TextColumn::make('date')->label(__('Date'))->date('l')->sortable()
+                ->description(fn (AttendanceRecord $record): string => $record->date->format('d/m/Y')),
+            $withEmployee ? Fields::employeeColumn()->sortable(false) : null,
             $time('check_in_at')->label(__('Check in'))
                 ->description(fn (AttendanceRecord $record): ?string => $record->check_in_method?->label()),
             $time('check_out_at')->label(__('Check out'))
                 ->description(fn (AttendanceRecord $record): ?string => $record->check_out_method?->label()),
-            TextColumn::make('status')->label(__('Status'))->badge()->sortable(),
-            TextColumn::make('late_minutes')->label(__('Late (min)'))->sortable()->color(fn (int $state): ?string => $state > 0 ? 'warning' : null),
+            TextColumn::make('status')->label(__('Status'))->badge(),
+            TextColumn::make('late_minutes')->label(__('Late (min)'))->color(fn (int $state): ?string => $state > 0 ? 'warning' : null),
             TextColumn::make('worked_minutes')->label(__('Worked'))->formatStateUsing(fn (int $state): string => sprintf('%d:%02d', intdiv($state, 60), $state % 60)),
-            TextColumn::make('overtime_minutes')->label(__('Overtime (min)'))->sortable()->toggleable(),
+            TextColumn::make('overtime_minutes')->label(__('Overtime (min)'))->toggleable(),
             TextColumn::make('checkInSite.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->toggleable(),
             TextColumn::make('notes')->label(__('Notes'))->limit(40)->tooltip(fn (AttendanceRecord $record): ?string => $record->notes)->toggleable(isToggledHiddenByDefault: true),
         ]));
@@ -116,9 +117,13 @@ class AttendanceRecordResource extends BaseResource
     {
         return array_values(array_filter([
             Filter::make('date_range')->form([
-                DatePicker::make('from')->label(__('From')),
-                DatePicker::make('until')->label(__('Until')),
-            ])->query(fn (Builder $query, array $data) => $query
+                DatePicker::make('from')->label(__('From'))->default(fn (): string => now(Settings::timezone())->startOfMonth()->toDateString()),
+                DatePicker::make('until')->label(__('Until'))->default(fn (): string => now(Settings::timezone())->toDateString()),
+            ])
+                ->indicateUsing(fn (array $data): array => array_values(array_filter([
+                    filled($data['from'] ?? null) ? __('From').' '.CarbonImmutable::parse($data['from'])->format('d/m/Y') : null,
+                    filled($data['until'] ?? null) ? __('Until').' '.CarbonImmutable::parse($data['until'])->format('d/m/Y') : null,
+                ])))->query(fn (Builder $query, array $data) => $query
                 ->when($data['from'] ?? null, fn ($query, $date) => $query->whereDate('date', '>=', $date))
                 ->when($data['until'] ?? null, fn ($query, $date) => $query->whereDate('date', '<=', $date)))
                 ->columns(2),

@@ -45,8 +45,8 @@ class DepartmentResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('name_ar')->label(__('Name (Arabic)'))->searchable()->sortable(),
-                TextColumn::make('name_en')->label(__('Name (English)'))->searchable()->sortable(),
+                TextColumn::make('name_ar')->label(__('Name (Arabic)'))->searchable(),
+                TextColumn::make('name_en')->label(__('Name (English)'))->searchable(),
                 TextColumn::make('head.first_name')->label(__('Department head'))
                     ->formatStateUsing(fn ($state, Department $record): ?string => $record->head?->full_name),
                 TextColumn::make('employees_count')->label(__('Employees'))->counts('employees')->badge()->sortable(),

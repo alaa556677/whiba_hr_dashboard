@@ -15,7 +15,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Infolists\Infolist;
 use Filament\Tables;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -47,14 +46,8 @@ class AttendanceScanResource extends BaseResource
     {
         return [
             AttendanceScan::ResultAccepted => __('Accepted'),
-            AttendanceScan::ResultIgnored => __('Ignored (duplicate)'),
-            'invalid_code' => __('Invalid code'),
-            'expired_code' => __('Expired code'),
-            'fake_location' => __('Fake location'),
-            'weak_location' => __('Weak location accuracy'),
-            'outside_site' => __('Outside the site'),
-            'site_not_allowed' => __('Site not allowed'),
-            'already_checked_out' => __('Already checked out'),
+            AttendanceScan::ResultFakeLocation => __('Fake location'),
+            AttendanceScan::ResultInvalidCode => __('Invalid code'),
         ];
     }
 
@@ -62,8 +55,7 @@ class AttendanceScanResource extends BaseResource
     {
         return match ($result) {
             AttendanceScan::ResultAccepted => 'success',
-            AttendanceScan::ResultIgnored => 'gray',
-            'fake_location' => 'danger',
+            AttendanceScan::ResultFakeLocation => 'danger',
             default => 'warning',
         };
     }
@@ -101,15 +93,14 @@ class AttendanceScanResource extends BaseResource
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['employee', 'site']))
             ->columns([
-                TextColumn::make('server_time')->label(__('Time'))->dateTime('d/m/Y H:i:s', Settings::timezone())->sortable(),
-                Fields::employeeColumn(),
+                TextColumn::make('server_time')->label(__('Time'))->dateTime('H:i:s', Settings::timezone())->sortable()
+                    ->description(fn (AttendanceScan $record): string => $record->server_time->setTimezone(Settings::timezone())->format('d/m/Y')),
+                Fields::employeeColumn()->sortable(false),
                 TextColumn::make('site.'.AttendanceSite::localizedColumn('name'))->label(__('Company')),
                 TextColumn::make('result')->label(__('Result'))->badge()
                     ->formatStateUsing(fn (string $state): string => static::resultOptions()[$state] ?? $state)
                     ->color(fn (string $state): string => static::resultColor($state)),
-                TextColumn::make('distance_meters')->label(__('Distance'))->suffix(' '.__('m'))->sortable(),
                 TextColumn::make('accuracy')->label(__('Accuracy'))->suffix(' '.__('m'))->toggleable(),
-                IconColumn::make('is_mocked')->label(__('Mocked'))->boolean()->trueColor('danger')->falseColor('gray'),
             ])
             ->defaultSort('server_time', 'desc')
             ->filters([
@@ -118,7 +109,7 @@ class AttendanceScanResource extends BaseResource
                 SelectFilter::make('site_id')->label(__('Company'))->options(fn (): array => AttendanceSite::query()->pluck(AttendanceSite::localizedColumn('name'), 'id')->all()),
                 TernaryFilter::make('is_mocked')->label(__('Mocked location')),
                 Filter::make('rejected')->label(__('Rejected only'))
-                    ->query(fn (Builder $query) => $query->whereNotIn('result', [AttendanceScan::ResultAccepted, AttendanceScan::ResultIgnored])),
+                    ->query(fn (Builder $query) => $query->where('result', '!=', AttendanceScan::ResultAccepted)),
                 Filter::make('today')->label(__('Today'))->query(fn (Builder $query) => $query->where('server_time', '>=', now(Settings::timezone())->startOfDay()->utc())),
             ])
             ->headerActions([Exports::header(AttendanceScan::class, 'scans')])

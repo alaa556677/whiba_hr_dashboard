@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Raw log of every scan, accepted or rejected (result = "accepted" or the rejection code).
+ * Raw log of every scan: accepted (a repeat within a minute too), invalid_code or fake_location.
  */
 #[Fillable([
     'employee_id', 'site_id', 'code', 'client_time', 'server_time', 'lat', 'lng', 'accuracy', 'is_mocked',
@@ -20,7 +20,9 @@ class AttendanceScan extends Model
 
     public const ResultAccepted = 'accepted';
 
-    public const ResultIgnored = 'ignored_duplicate';
+    public const ResultInvalidCode = 'invalid_code';
+
+    public const ResultFakeLocation = 'fake_location';
 
     protected function casts(): array
     {

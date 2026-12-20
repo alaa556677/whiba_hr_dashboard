@@ -30,6 +30,12 @@
     --whiba-border: #E1E7D8;
     --whiba-input-border: #CFD8C2;
     --whiba-divider: #EEF1EA;
+
+    /* The logo's colours, used by the sidebar */
+    --whiba-logo-olive: #435629;
+    --whiba-logo-olive-deep: #2B3719;
+    --whiba-logo-gold: #B09743;
+    --whiba-logo-gold-light: #D9C68A;
 }
 
 /* Page */
@@ -40,24 +46,6 @@
 .fi-body { font-family: 'Cairo', sans-serif; }
 .fi-header-heading { font-size: 1.375rem; font-weight: 800; }
 .fi-header-subheading { color: var(--whiba-text-secondary); }
-
-/* Sidebar: white, active item on primarySoft with primary text */
-.fi-body:not(.dark) .fi-sidebar,
-.fi-body:not(.dark) .fi-sidebar-header,
-.fi-body:not(.dark) .fi-topbar > nav {
-    background-color: var(--whiba-card-bg);
-}
-.fi-body:not(.dark) .fi-sidebar { border-inline-end: 1px solid var(--whiba-border); }
-.fi-sidebar-item-button { border-radius: 14px; }
-.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-button {
-    background-color: var(--whiba-primary-soft);
-}
-.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-label,
-.fi-body:not(.dark) .fi-sidebar-item-active .fi-sidebar-item-icon {
-    color: var(--whiba-primary);
-    font-weight: 700;
-}
-.fi-sidebar-group-label { color: var(--whiba-text-hint); font-weight: 700; }
 
 /* Cards, sections, tables, modals: 20–28px corners, thin warm borders, very light shadows */
 .fi-section,
@@ -180,8 +168,7 @@
 /* Custom pages layout (Filament's compiled CSS has no arbitrary utilities) */
 .whiba-toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-bottom: 1rem; }
 .whiba-toolbar label { display: block; font-size: .75rem; font-weight: 700; color: var(--whiba-text-secondary); margin-bottom: .25rem; }
-.whiba-input { border: 1px solid var(--whiba-input-border); border-radius: 12px; padding: .4rem .75rem; background: #fff; font-size: .875rem; min-width: 10rem; }
-.dark .whiba-input { background: transparent; color: inherit; }
+.whiba-toolbar-field { min-width: 12rem; }
 .whiba-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin-bottom: 1rem; }
 .whiba-stat { background: var(--whiba-card-bg); border: 1px solid var(--whiba-border); border-radius: 20px; padding: .875rem 1rem; cursor: pointer; text-align: start; }
 .whiba-stat.is-active { border-color: var(--whiba-primary); box-shadow: 0 0 0 1px var(--whiba-primary); }
@@ -192,15 +179,17 @@
 .whiba-table td { padding: .625rem .75rem; border-bottom: 1px solid var(--whiba-divider); vertical-align: middle; }
 .whiba-muted { color: var(--whiba-text-hint); font-size: .75rem; }
 .whiba-scroll { overflow-x: auto; }
-.whiba-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.whiba-hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2.5rem; }
+.whiba-hero-row .whiba-hero-figure { padding-inline-start: 2.5rem; border-inline-start: 1px solid rgba(255, 255, 255, .2); }
+.whiba-hero-row .whiba-hero-figure-value { font-size: 1.375rem; font-weight: 800; margin-top: .25rem; }
+.whiba-hero-row .whiba-hero-end { text-align: end; margin-inline-start: auto; }
 .whiba-list { list-style: none; margin: 0; padding: 0; }
 .whiba-list li { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--whiba-divider); font-size: .875rem; }
 .whiba-list li:last-child { border-bottom: 0; }
 .dark .whiba-card, .dark .whiba-stat, .dark .whiba-calendar td.name { background: rgb(24 24 27); border-color: rgba(255, 255, 255, .1); }
 .dark .whiba-stat .value { color: #fff; }
 
-/* Topbar and login: white with a thin olive line */
-.fi-body:not(.dark) .fi-topbar > nav { border-bottom: 1px solid var(--whiba-border); box-shadow: none; }
+/* Login page: white */
 .fi-body:not(.dark) .fi-simple-layout { background-color: #FFFFFF; }
 .fi-body:not(.dark) .fi-simple-main { --tw-ring-color: var(--whiba-border); box-shadow: 0 1px 2px rgba(67, 86, 41, .06); border-radius: 24px; }
 .fi-logo { color: var(--whiba-primary); font-weight: 800; }
@@ -228,11 +217,6 @@
 .fi-body .fi-tabs-item-active { background-color: var(--whiba-primary-soft); }
 .fi-body .fi-tabs-item-active .fi-tabs-item-label { color: var(--whiba-primary); font-weight: 700; }
 
-/* Sidebar group labels and inactive items */
-.fi-body .fi-sidebar-group-label { color: var(--whiba-primary-dark); font-size: .8125rem; }
-.fi-body .fi-sidebar-item-label { color: var(--whiba-text-secondary); }
-.fi-body .fi-sidebar-item-icon { color: var(--whiba-primary-mid); }
-.fi-body .fi-sidebar-item-button:hover { background-color: #F7F9F4; }
 
 /* Numbers such as phones stay left-to-right inside Arabic pages */
 .whiba-ltr .fi-ta-text-item-label { direction: ltr; unicode-bidi: isolate; }
@@ -297,4 +281,524 @@
 
 .whiba-fade-out {
     opacity: 0;
+}
+
+/*
+ * Lists whose header holds only buttons (Export to Excel, …) and no heading: the buttons sit in the
+ * search row, at its end, instead of a row of their own above it. (A header with a heading starts
+ * with the heading, so its first child is not the buttons.)
+ */
+.fi-ta-header-ctn:has(> .fi-ta-header > .fi-ta-actions:first-child) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.fi-ta-header-ctn > .fi-ta-header:has(> .fi-ta-actions:first-child) {
+    order: 2;
+    padding-block: 0.75rem;
+    padding-inline-start: 0;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-header > .fi-ta-actions:first-child) > .fi-ta-header-toolbar {
+    order: 1;
+    flex: 1 1 auto;
+    border-top-width: 0;
+}
+
+/* The employee's photo at the top of their profile. */
+.whiba-profile-photo {
+    object-fit: cover;
+    border: 3px solid var(--whiba-primary-soft);
+}
+
+/*
+ * List pages with tabs (Employees, Requests): on wide screens the tabs sit in the middle of the title
+ * row; on smaller screens they stay under it.
+ */
+.whiba-header-tabs {
+    display: none;
+}
+
+@media (min-width: 1280px) {
+    .fi-header:has(.whiba-header-tabs) {
+        position: relative;
+    }
+
+    .whiba-header-tabs {
+        display: block;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .fi-resource-list-records-page:has(.whiba-header-tabs) .fi-tabs:not(.whiba-header-tabs .fi-tabs) {
+        display: none;
+    }
+}
+
+/* Every table: its total record count (and a page's extra facts) at the start of the search row. */
+.whiba-table-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.whiba-table-total {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    background-color: var(--whiba-primary-soft);
+    color: var(--whiba-text-secondary);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.whiba-table-total strong {
+    color: var(--whiba-primary-dark);
+    font-weight: 800;
+}
+
+/* Brand: the company logo with the name beside it. */
+.whiba-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 100%;
+}
+
+.whiba-brand-logo {
+    height: 100%;
+    width: auto;
+    border-radius: 9999px;
+}
+
+.whiba-brand-name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    color: var(--whiba-text);
+    white-space: nowrap;
+}
+
+/*
+ * Sidebar in the logo's colours: deep olive with gold accents. Group titles are small gold labels,
+ * items are soft white, and the open page is marked with a gold bar and a warm highlight.
+ */
+.fi-body .fi-sidebar,
+.fi-body .fi-sidebar-header {
+    background: linear-gradient(180deg, var(--whiba-logo-olive) 0%, var(--whiba-logo-olive-deep) 100%);
+    border: 0;
+    box-shadow: none;
+    --tw-ring-color: transparent;
+}
+
+.fi-body .fi-sidebar-header {
+    background: var(--whiba-logo-olive);
+    border-bottom: 1px solid rgba(217, 198, 138, .25);
+}
+
+.fi-body .fi-sidebar .whiba-brand-name {
+    color: #FFFFFF;
+}
+
+.fi-body .fi-sidebar .whiba-brand-logo {
+    box-shadow: 0 0 0 2px var(--whiba-logo-gold);
+}
+
+.fi-body .fi-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(217, 198, 138, .35) transparent;
+}
+
+/* Group titles */
+.fi-body .fi-sidebar-group-button {
+    padding-block: .25rem;
+}
+
+.fi-body .fi-sidebar-group-label {
+    color: var(--whiba-logo-gold-light);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: .02em;
+    opacity: .9;
+}
+
+.fi-body .fi-sidebar-group-collapse-button,
+.fi-body .fi-sidebar-group-collapse-button .fi-icon-btn-icon {
+    color: rgba(217, 198, 138, .7);
+}
+
+.fi-body .fi-sidebar-group-collapse-button:hover {
+    background-color: rgba(255, 255, 255, .06);
+}
+
+/* Items */
+.fi-body .fi-sidebar-item-button {
+    position: relative;
+    border-radius: 12px;
+    transition: background-color .15s ease;
+}
+
+.fi-body .fi-sidebar-item-label {
+    color: rgba(255, 255, 255, .82);
+    font-size: .9375rem;
+    font-weight: 500;
+}
+
+/* Items with no group (the dashboard) read as a section title, so they match the group titles. */
+.fi-body .fi-sidebar-group[data-group-label=""] .fi-sidebar-item-label {
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.fi-body .fi-sidebar-item-icon {
+    color: rgba(217, 198, 138, .85);
+}
+
+.fi-body .fi-sidebar-item-button:hover,
+.fi-body .fi-sidebar-item-button:focus-visible {
+    background-color: rgba(255, 255, 255, .07);
+}
+
+.fi-body .fi-sidebar-item-button:hover .fi-sidebar-item-label {
+    color: #FFFFFF;
+}
+
+/* The open page */
+.fi-body .fi-sidebar-item-active .fi-sidebar-item-button {
+    background: linear-gradient(90deg, rgba(176, 151, 67, .10) 0%, rgba(176, 151, 67, .28) 100%);
+    box-shadow: inset 0 0 0 1px rgba(217, 198, 138, .25);
+}
+
+[dir="rtl"] .fi-body .fi-sidebar-item-active .fi-sidebar-item-button {
+    background: linear-gradient(270deg, rgba(176, 151, 67, .10) 0%, rgba(176, 151, 67, .28) 100%);
+}
+
+.fi-body .fi-sidebar-item-active .fi-sidebar-item-button::before {
+    content: '';
+    position: absolute;
+    inset-block: .5rem;
+    inset-inline-start: -0.75rem;
+    width: 4px;
+    border-radius: 9999px;
+    background-color: var(--whiba-logo-gold);
+}
+
+.fi-body .fi-sidebar-item-active .fi-sidebar-item-label {
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.fi-body .fi-sidebar-item-active .fi-sidebar-item-icon {
+    color: var(--whiba-logo-gold-light);
+}
+
+/* Counters beside items (e.g. pending requests) */
+.fi-body:not(.dark) .fi-sidebar-item .fi-badge {
+    background-color: var(--whiba-logo-gold);
+    color: var(--whiba-logo-olive-deep);
+    font-weight: 800;
+    --tw-ring-color: transparent;
+}
+
+/* Top bar in the same colours as the sidebar: olive with a thin gold line and gold accents. */
+.fi-body .fi-topbar > nav {
+    background-color: var(--whiba-logo-olive);
+    border-bottom: 1px solid rgba(217, 198, 138, .25);
+    box-shadow: none;
+    --tw-ring-color: transparent;
+}
+
+.fi-body .fi-topbar-open-sidebar-btn,
+.fi-body .fi-topbar-close-sidebar-btn {
+    color: var(--whiba-logo-gold-light);
+}
+
+.fi-body .fi-topbar-open-sidebar-btn:hover,
+.fi-body .fi-topbar-close-sidebar-btn:hover {
+    background-color: rgba(255, 255, 255, .07);
+}
+
+/* Global search */
+.fi-body:not(.dark) .fi-topbar .fi-global-search-field .fi-input-wrp {
+    background-color: rgba(255, 255, 255, .08);
+    --tw-ring-color: rgba(217, 198, 138, .35);
+}
+
+.fi-body .fi-topbar .fi-global-search-field .fi-input-wrp:focus-within {
+    background-color: rgba(255, 255, 255, .12);
+    --tw-ring-color: var(--whiba-logo-gold);
+}
+
+.fi-body .fi-topbar .fi-global-search-field .fi-input {
+    color: #FFFFFF;
+}
+
+.fi-body .fi-topbar .fi-global-search-field .fi-input::placeholder {
+    color: rgba(255, 255, 255, .55);
+}
+
+.fi-body .fi-topbar .fi-global-search-field .fi-input-wrp-icon {
+    color: var(--whiba-logo-gold-light);
+}
+
+/* Language switch */
+.fi-body .fi-topbar .whiba-lang-switch a {
+    border-color: rgba(217, 198, 138, .35);
+    color: rgba(255, 255, 255, .82);
+}
+
+.fi-body .fi-topbar .whiba-lang-switch a:hover {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, .07);
+}
+
+.fi-body .fi-topbar .whiba-lang-switch a.is-active {
+    background-color: var(--whiba-logo-gold);
+    border-color: transparent;
+    color: var(--whiba-logo-olive-deep);
+}
+
+/* The signed-in user's avatar */
+.fi-body .fi-topbar .fi-user-menu .fi-avatar {
+    box-shadow: 0 0 0 2px var(--whiba-logo-gold);
+}
+
+.fi-body .fi-topbar .fi-global-search-field input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: .875rem;
+    height: .875rem;
+    cursor: pointer;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D9C68A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/*
+ * Moving between pages (SPA mode): the sidebar and top bar stay, and the new page content fades in.
+ * The animation leaves nothing behind once it ends (no transform, no stacking context), so slide-overs
+ * and modals opened from the page still cover the top bar.
+ */
+.fi-main {
+    animation: whiba-page-in 240ms cubic-bezier(.2, .7, .3, 1);
+}
+
+@keyframes whiba-page-in {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-main {
+        animation: none;
+    }
+}
+
+/*
+ * The page always keeps room for its scrollbar, so the sidebar does not move sideways between a long
+ * page (with a scrollbar) and a short one (without). That strip and the scrollbar take the sidebar's olive.
+ */
+html:has(.fi-sidebar) {
+    scrollbar-gutter: stable;
+    background-color: var(--whiba-logo-olive-deep);
+    scrollbar-color: rgba(217, 198, 138, .55) var(--whiba-logo-olive-deep);
+}
+
+/* Slide-over panels that take a third of the screen (never narrower than a comfortable form). */
+.fi-modal-slide-over-window.whiba-slide-over-third {
+    max-width: max(28rem, 33.333vw);
+}
+
+/* Phone field: country flag and calling code before the number; clicking them opens the country list under the field. */
+.whiba-phone-country {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    cursor: pointer;
+    user-select: none;
+    border-radius: .375rem;
+    outline: none;
+}
+
+.whiba-phone-country:hover,
+.whiba-phone-country:focus-visible {
+    color: var(--whiba-logo-olive, #435629);
+}
+
+.whiba-phone-country-flag {
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.whiba-phone-country-arrow {
+    width: 1rem;
+    height: 1rem;
+    color: rgb(156 163 175);
+    transition: transform .15s ease;
+}
+
+.whiba-phone-country-arrow.is-open {
+    transform: rotate(180deg);
+}
+
+.whiba-phone-country-panel {
+    position: fixed;
+    z-index: 60;
+    overflow: hidden;
+    border-radius: .75rem;
+    background: #fff;
+    box-shadow: 0 12px 32px -8px rgba(31, 41, 20, .25), 0 0 0 1px rgba(67, 86, 41, .12);
+}
+
+.whiba-phone-country-search {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem .75rem;
+    border-bottom: 1px solid rgba(67, 86, 41, .1);
+}
+
+.whiba-phone-country-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: .875rem;
+    box-shadow: none;
+    outline: none;
+}
+
+.whiba-phone-country-search input:focus {
+    box-shadow: none;
+}
+
+.whiba-phone-country-list {
+    max-height: 16rem;
+    overflow-y: auto;
+    padding: .25rem;
+}
+
+.whiba-phone-country-list button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: .625rem;
+    border-radius: .5rem;
+    padding: .5rem .625rem;
+    font-size: .875rem;
+    text-align: start;
+}
+
+.whiba-phone-country-list button:hover {
+    background: rgba(67, 86, 41, .06);
+}
+
+.whiba-phone-country-list button.is-active {
+    background: rgba(67, 86, 41, .1);
+    color: var(--whiba-logo-olive, #435629);
+    font-weight: 700;
+}
+
+.whiba-phone-country-name {
+    flex: 1;
+}
+
+.whiba-phone-country-dial {
+    color: rgb(107 114 128);
+    font-variant-numeric: tabular-nums;
+}
+
+.whiba-phone-country-empty {
+    padding: .75rem;
+    text-align: center;
+    font-size: .875rem;
+    color: rgb(107 114 128);
+}
+
+/*
+ * Wizard steps: the open step takes the sidebar's olive, shaped like the arrow between the steps
+ * (it reaches back into the previous step's arrow, so the two edges meet).
+ */
+.fi-body .fi-fo-wizard-header {
+    border-start-start-radius: .75rem;
+    border-start-end-radius: .75rem;
+}
+
+.fi-body .fi-fo-wizard-header-step-button {
+    position: relative;
+    z-index: 1;
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1.25rem;
+    inset-inline-end: 0;
+    background: linear-gradient(180deg, var(--whiba-logo-olive) 0%, var(--whiba-logo-olive-deep) 100%);
+    clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%, 1.25rem 50%);
+}
+
+[dir="rtl"] .fi-body .fi-fo-wizard-header-step.fi-active::before {
+    transform: scaleX(-1);
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active:first-child::before {
+    inset-inline-start: 0;
+    clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%);
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active:last-child::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.25rem 50%);
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active:first-child:last-child::before {
+    clip-path: none;
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-separator {
+    opacity: 0;
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-icon-ctn {
+    border-color: var(--whiba-logo-gold-light) !important;
+    background-color: rgba(255, 255, 255, .08);
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-icon,
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-indicator {
+    color: var(--whiba-logo-gold-light) !important;
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-label {
+    color: #FFFFFF !important;
+    font-weight: 700;
+}
+
+.fi-body .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-description {
+    color: rgba(255, 255, 255, .7) !important;
+}
+
+/* On phones the steps are stacked, so the open one is a plain olive row. */
+@media (max-width: 767px) {
+    .fi-body .fi-fo-wizard-header-step.fi-active::before {
+        inset-inline-start: 0;
+        clip-path: none;
+        transform: none;
+    }
+}
+
+/*
+ * Employees list: a long name wraps instead of widening its column, and the cells are a little tighter,
+ * so the whole table (row actions included) fits in its card.
+ */
+.whiba-name-cell {
+    max-width: 11rem;
+}
+
+.fi-resource-employees .fi-ta-table .fi-ta-cell .px-3,
+.fi-resource-employees .fi-ta-table .fi-ta-header-cell {
+    padding-inline: .625rem;
 }

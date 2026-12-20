@@ -29,7 +29,7 @@ class CustodyItemsRelationManager extends RelationManager
             ->columns(CustodyItemResource::columns(withEmployee: false))
             ->defaultSort('received_at', 'desc')
             ->headerActions([
-                Tables\Actions\CreateAction::make()->label(__('Hand over custody'))
+                Tables\Actions\CreateAction::make()->label(__('Hand over custody to employee'))
                     ->mutateFormDataUsing(fn (array $data): array => CustodyItemResource::fillHandedBy($data)),
             ])
             ->actions(CustodyItemResource::rowActions());

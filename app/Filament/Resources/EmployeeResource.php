@@ -8,6 +8,7 @@ use App\Filament\Resources\EmployeeResource\Pages;
 use App\Filament\Resources\EmployeeResource\RelationManagers;
 use App\Filament\Support\Exports;
 use App\Filament\Support\Fields;
+use App\Filament\Support\OliveAvatarProvider;
 use App\Models\AttendanceSite;
 use App\Models\CustodyItem;
 use App\Models\Department;
@@ -15,16 +16,16 @@ use App\Models\Employee;
 use App\Models\JobTitle;
 use App\Models\Shift;
 use App\Services\Employees\EmployeeAccountService;
+use App\Support\PhoneNumber;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Actions\Action as FormAction;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Wizard\Step;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
@@ -123,7 +124,7 @@ class EmployeeResource extends BaseResource
                         ->columns(2)
                         ->defaultItems(0)
                         ->reorderable(false)
-                        ->addActionLabel(__('Hand over custody'))
+                        ->addActionLabel(__('Hand over custody to employee'))
                         ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => CustodyItemResource::fillHandedBy($data)),
                 ]) : null,
         ]));
@@ -137,16 +138,17 @@ class EmployeeResource extends BaseResource
         $columns = ['default' => 1, 'sm' => 2, 'lg' => 4];
 
         return $infolist->schema([
+            ImageEntry::make('avatar_url')->hiddenLabel()->circular()->size(140)
+                ->defaultImageUrl(fn (Employee $record): string => OliveAvatarProvider::forName($record->full_name, letters: 1))
+                ->extraImgAttributes(['alt' => __('Photo'), 'class' => 'whiba-profile-photo']),
             Section::make(__('Personal'))->icon('heroicon-o-user')->compact()->columns($columns)->schema([
                 TextEntry::make('full_name')->label(__('Name'))->weight('bold'),
-                TextEntry::make('phone')->label(__('Phone'))->placeholder('—')->extraAttributes(['class' => 'whiba-ltr']),
+                TextEntry::make('phone')->label(__('Phone'))->formatStateUsing(fn (?string $state): ?string => PhoneNumber::display($state))->placeholder('—')->extraAttributes(['class' => 'whiba-ltr']),
                 TextEntry::make('email')->label(__('Email'))->placeholder('—'),
                 TextEntry::make('language')->label(__('App language'))
                     ->formatStateUsing(fn (?string $state): string => $state === 'en' ? 'English' : 'العربية'),
                 TextEntry::make('national_id')->label(__('National ID'))->placeholder('—'),
                 TextEntry::make('national_id_expires_at')->label(__('National ID expiry'))->date()->placeholder('—'),
-                ImageEntry::make('avatar_url')->label(__('Photo'))->circular()->size(56)
-                    ->visible(fn (Employee $record): bool => filled($record->avatar)),
             ]),
             Section::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->compact()->columns($columns)->schema([
                 TextEntry::make('username')->label(__('Username'))->prefix('@')->extraAttributes(['class' => 'whiba-ltr']),
@@ -204,7 +206,7 @@ class EmployeeResource extends BaseResource
         return [
             TextInput::make('first_name')->label(__('First name'))->required()->maxLength(100),
             TextInput::make('last_name')->label(__('Last name'))->required()->maxLength(100),
-            TextInput::make('phone')->label(__('Phone'))->tel()->extraInputAttributes(['dir' => 'ltr'])->maxLength(30)->unique(ignoreRecord: true),
+            ...Fields::phoneFields(),
             TextInput::make('email')->label(__('Email'))->email()->maxLength(150)->unique(ignoreRecord: true),
             TextInput::make('national_id')->label(__('National ID'))->maxLength(30),
             DatePicker::make('national_id_expires_at')->label(__('National ID expiry')),
@@ -289,22 +291,25 @@ class EmployeeResource extends BaseResource
     {
         return $table
             ->columns([
-                ImageColumn::make('avatar_url')->label('')->circular()->size(36),
+                ImageColumn::make('avatar_url')->label('')->circular()->size(36)
+                    ->defaultImageUrl(fn (Employee $record): string => OliveAvatarProvider::forName($record->full_name, letters: 1)),
                 TextColumn::make('first_name')->label(__('Name'))
                     ->formatStateUsing(fn (Employee $record): string => $record->full_name)
-                    ->description(fn (Employee $record): string => "{$record->employee_code} · @{$record->username}")
-                    ->searchable(['first_name', 'last_name', 'employee_code', 'username'])->sortable(),
+                    ->description(fn (Employee $record): string => $record->employee_code)
+                    ->wrap()->extraAttributes(['class' => 'whiba-name-cell'])
+                    ->searchable(['first_name', 'last_name', 'employee_code', 'username']),
+                TextColumn::make('company.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->toggleable(),
+                TextColumn::make('department.'.Department::localizedColumn())->label(__('Department'))->toggleable(),
                 TextColumn::make('jobTitle.'.JobTitle::localizedColumn())->label(__('Job title'))->toggleable(),
-                TextColumn::make('department.'.Department::localizedColumn())->label(__('Department'))->sortable(),
-                TextColumn::make('phone')->label(__('Phone'))->searchable()->toggleable()
+                TextColumn::make('phone')->label(__('Phone'))->formatStateUsing(fn (?string $state): ?string => PhoneNumber::display($state))->searchable()->toggleable()
                     ->extraAttributes(['class' => 'whiba-ltr']),
+                TextColumn::make('hire_date')->label(__('Hire date'))->date('d/m/Y')->toggleable(),
+                TextColumn::make('status')->label(__('Status'))->badge(),
+                TextColumn::make('username')->label(__('Username'))->prefix('@')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('email')->label(__('Email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('company.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->sortable()->toggleable(),
-                TextColumn::make('shift.name')->label(__('Shift'))->toggleable(),
-                TextColumn::make('hire_date')->label(__('Hire date'))->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('basic_salary')->label(__('Basic salary'))->numeric(2)->sortable()->toggleable(isToggledHiddenByDefault: true)
+                TextColumn::make('shift.name')->label(__('Shift'))->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('basic_salary')->label(__('Basic salary'))->numeric(2)->toggleable(isToggledHiddenByDefault: true)
                     ->visible(fn (): bool => Gate::allows('payroll.view')),
-                TextColumn::make('status')->label(__('Status'))->badge()->sortable(),
                 TextColumn::make('last_login_at')->label(__('Last login'))->since()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('first_name')
@@ -392,22 +397,7 @@ class EmployeeResource extends BaseResource
         $canUpdate = fn (Employee $record): bool => Gate::allows('update', $record);
 
         return [
-            $actionClass::make('reset_password')->label(__('Reset password'))->icon('heroicon-o-key')
-                ->visible($canUpdate)
-                ->form([
-                    TextInput::make('password')->label(__('New password'))->helperText(__('Leave empty to generate one.'))->minLength(8),
-                    Grid::make(2)->schema([
-                        Toggle::make('send_sms')->label(__('Send by SMS'))->default(true),
-                        Toggle::make('send_email')->label(__('Send by email')),
-                    ]),
-                ])
-                ->action(function (Employee $record, array $data): void {
-                    $password = app(EmployeeAccountService::class)->resetPassword($record, $data['password'] ?? null, (bool) $data['send_sms'], (bool) $data['send_email']);
-                    Notification::make()->success()->persistent()
-                        ->title(__('Password reset'))
-                        ->body(__('New password: :password', ['password' => $password]))
-                        ->send();
-                }),
+            static::deleteAccountAction($actionClass === Action::class ? Tables\Actions\DeleteAction::class : DeleteAction::class),
             $actionClass::make('suspend')->label(__('Suspend account'))->icon('heroicon-o-no-symbol')->color('danger')
                 ->visible(fn (Employee $record): bool => $canUpdate($record) && $record->status === EmployeeStatus::Active)
                 ->requiresConfirmation()
@@ -431,6 +421,22 @@ class EmployeeResource extends BaseResource
                     Notification::make()->success()->title(__(':count sessions ended', ['count' => $count]))->send();
                 }),
         ];
+    }
+
+    /**
+     * Deleting the account, after a confirmation: the employee is logged out of every device and moved to
+     * the deleted employees (it can be restored from the list's "Deleted" filter).
+     *
+     * @param  class-string<Tables\Actions\DeleteAction|DeleteAction>  $deleteActionClass
+     */
+    public static function deleteAccountAction(string $deleteActionClass): Tables\Actions\DeleteAction|DeleteAction
+    {
+        return $deleteActionClass::make()
+            ->label(__('Delete account'))
+            ->modalHeading(fn (Employee $record): string => __('Delete :name\'s account?', ['name' => $record->full_name]))
+            ->modalDescription(fn (Employee $record): string => trim(__('The employee is logged out of every device and can no longer use the app. You can restore the account later from the deleted employees.').' '.static::custodyWarning($record)))
+            ->modalSubmitActionLabel(__('Delete account'))
+            ->before(fn (Employee $record): int => app(EmployeeAccountService::class)->logoutAllDevices($record));
     }
 
     /**

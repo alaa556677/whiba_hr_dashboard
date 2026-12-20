@@ -33,3 +33,16 @@ it('suggests the period from the start time', function (string $time, ShiftPerio
     ['12:00', ShiftPeriod::Evening],
     ['16:30', ShiftPeriod::Evening],
 ]);
+
+it('lists shifts by start time, earliest first, and flips only between earliest and latest', function () {
+    $evening = Shift::factory()->create(['start_time' => '17:00:00', 'end_time' => '23:00:00']);
+    $morning = Shift::factory()->create(['start_time' => '08:00:00', 'end_time' => '16:00:00']);
+
+    Livewire::test(ManageShifts::class)
+        ->assertCanSeeTableRecords([$morning, $evening], inOrder: true)
+        ->call('sortTable', 'start_time')
+        ->assertCanSeeTableRecords([$evening, $morning], inOrder: true)
+        ->call('sortTable', 'start_time')
+        ->assertSet('tableSortColumn', 'start_time')
+        ->assertCanSeeTableRecords([$morning, $evening], inOrder: true);
+});

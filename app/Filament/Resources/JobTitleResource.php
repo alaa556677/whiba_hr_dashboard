@@ -42,10 +42,10 @@ class JobTitleResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('name_ar')->label(__('Name (Arabic)'))->searchable()->sortable(),
-                TextColumn::make('name_en')->label(__('Name (English)'))->searchable()->sortable(),
-                TextColumn::make('department.'.Department::localizedColumn())->label(__('Department'))->sortable(),
-                TextColumn::make('employees_count')->label(__('Employees'))->counts('employees')->badge(),
+                TextColumn::make('name_ar')->label(__('Name (Arabic)'))->searchable(),
+                TextColumn::make('name_en')->label(__('Name (English)'))->searchable(),
+                TextColumn::make('department.'.Department::localizedColumn())->label(__('Department')),
+                TextColumn::make('employees_count')->label(__('Employees'))->counts('employees')->badge()->sortable(),
             ])
             ->filters([SelectFilter::make('department_id')->label(__('Department'))->relationship('department', Department::localizedColumn())])
             ->headerActions([Exports::header(JobTitle::class, 'job-titles')])

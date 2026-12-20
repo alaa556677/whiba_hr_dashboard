@@ -6,12 +6,14 @@
         <x-filament::button color="gray" icon="heroicon-m-chevron-left" icon-position="after" wire:click="nextMonth">{{ __('Next') }}</x-filament::button>
         <div>
             <label for="calendar-department">{{ __('Department') }}</label>
-            <select id="calendar-department" class="whiba-input" wire:model.live="departmentId">
-                <option value="">{{ __('All departments') }}</option>
-                @foreach ($this->departments as $id => $name)
-                    <option value="{{ $id }}">{{ $name }}</option>
-                @endforeach
-            </select>
+            <x-filament::input.wrapper class="whiba-toolbar-field">
+                <x-filament::input.select id="calendar-department" wire:model.live="departmentId">
+                    <option value="">{{ __('All departments') }}</option>
+                    @foreach ($this->departments as $id => $name)
+                        <option value="{{ $id }}">{{ $name }}</option>
+                    @endforeach
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
         </div>
         <span class="whiba-badge whiba-badge-success">{{ __('Approved leave') }}</span>
         <span class="whiba-badge whiba-badge-gray">{{ __('Pending leave') }}</span>

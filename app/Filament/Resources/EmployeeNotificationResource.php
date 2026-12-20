@@ -20,15 +20,15 @@ class EmployeeNotificationResource extends BaseResource
 {
     protected static ?string $model = EmployeeNotification::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-bell';
+    protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static ?int $navigationSort = 62;
+    protected static ?int $navigationSort = 23;
 
     protected static string $labelKey = 'Notification';
 
-    protected static string $pluralLabelKey = 'Employee notifications';
+    protected static string $pluralLabelKey = 'Messages & notifications';
 
-    protected static ?string $groupKey = 'Documents & policy';
+    protected static ?string $groupKey = 'Organization';
 
     public static function canCreate(): bool
     {

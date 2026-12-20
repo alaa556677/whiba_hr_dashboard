@@ -6,6 +6,7 @@ use App\Enums\EmployeeStatus;
 use App\Enums\LoanStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Concerns\LogsChanges;
+use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,11 +51,16 @@ class Employee extends Authenticatable
 
         $phone = preg_replace('/[^\d+]/', '', $login) ?? $login;
 
+        // Numbers are stored with their country code, so "01093203745" also finds "+201093203745".
+        $phones = preg_match('/^[\d\s+\-()]+$/', $login) === 1
+            ? array_values(array_unique(array_filter([$phone, PhoneNumber::normalize($login)])))
+            : array_filter([$phone]);
+
         return static::query()
             ->where(fn (Builder $query) => $query
                 ->where('username', $login)
                 ->orWhere('email', $login)
-                ->when($phone !== '', fn (Builder $query) => $query->orWhere('phone', $phone)))
+                ->when($phones !== [], fn (Builder $query) => $query->orWhereIn('phone', $phones)))
             ->first();
     }
 

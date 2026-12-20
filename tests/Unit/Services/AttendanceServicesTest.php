@@ -141,7 +141,7 @@ describe('QrCodeService', function () {
         $site = AttendanceSite::factory()->create();
         $service = app(QrCodeService::class);
 
-        expect($service->verify($service->content($site), 300)['site']->is($site))->toBeTrue();
+        expect($service->verify($service->content($site))['site']->is($site))->toBeTrue();
     });
 
     it('accepts the time under any of the supported keys', function () {
@@ -151,14 +151,14 @@ describe('QrCodeService', function () {
 
         $code = json_encode(['site' => $site->uuid, 'timestamp' => $time, 'sig' => $service->sign($site, $time)]);
 
-        expect($service->verify($code, 300)['time']->equalTo(CarbonImmutable::parse($time)))->toBeTrue();
+        expect($service->verify($code)['time']->equalTo(CarbonImmutable::parse($time)))->toBeTrue();
     });
 
     it('rejects a code of an inactive site', function () {
         $site = AttendanceSite::factory()->create(['is_active' => false]);
         $service = app(QrCodeService::class);
 
-        $service->verify($service->content($site), 300);
+        $service->verify($service->content($site));
     })->throws(ApiException::class);
 
     it('renders the code as SVG and PNG', function () {

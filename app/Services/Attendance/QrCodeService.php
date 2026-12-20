@@ -58,13 +58,14 @@ class QrCodeService
     }
 
     /**
-     * Verify a scanned code against the server clock.
+     * Verify a scanned code: its site and signature. A rotating code carries the time it was shown;
+     * it is read but never expires.
      *
      * @return array{site: AttendanceSite, time: CarbonImmutable|null}
      *
-     * @throws ApiException invalid_code | expired_code
+     * @throws ApiException invalid_code
      */
-    public function verify(string $code, int $maxAgeSeconds, ?CarbonImmutable $now = null): array
+    public function verify(string $code): array
     {
         $payload = json_decode($code, true);
 
@@ -99,12 +100,6 @@ class QrCodeService
 
         if ($time === null) {
             throw new ApiException('invalid_code');
-        }
-
-        $now ??= CarbonImmutable::now();
-
-        if (abs($now->diffInSeconds($time)) > $maxAgeSeconds) {
-            throw new ApiException('expired_code', 422, ['minutes' => (int) ceil($maxAgeSeconds / 60)]);
         }
 
         return ['site' => $site, 'time' => $time];

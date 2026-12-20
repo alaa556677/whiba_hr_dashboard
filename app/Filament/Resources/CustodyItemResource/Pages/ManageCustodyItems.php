@@ -13,7 +13,7 @@ class ManageCustodyItems extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label(__('Hand over custody'))
+            CreateAction::make()->label(__('Hand over custody to employee'))
                 ->mutateFormDataUsing(fn (array $data): array => CustodyItemResource::fillHandedBy($data)),
         ];
     }

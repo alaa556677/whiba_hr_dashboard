@@ -62,3 +62,27 @@ function attendanceSite(array $attributes = []): AttendanceSite
 {
     return AttendanceSite::factory()->create($attributes);
 }
+
+/**
+ * A valid "add employee" wizard form, with any field overridden.
+ *
+ * @return array<string, mixed>
+ */
+function newEmployeeForm(array $overrides = []): array
+{
+    return [
+        'first_name' => 'Ahmed',
+        'last_name' => 'Mahmoud',
+        'phone' => '+201000000009',
+        'language' => 'ar',
+        'username' => 'Ahmed.M',
+        'password' => 'Welcome2026',
+        'employee_code' => 'EMP-2001',
+        'status' => 'active',
+        'hire_date' => '2026-01-01',
+        'basic_salary' => 9000,
+        'payment_method' => 'bank_transfer',
+        'attendance_site_id' => attendanceSite()->id,
+        ...$overrides,
+    ];
+}

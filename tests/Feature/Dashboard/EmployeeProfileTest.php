@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Resources\EmployeeResource;
+use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
 use App\Filament\Resources\EmployeeResource\Pages\ViewEmployee;
 use App\Models\Employee;
 use App\Models\User;
@@ -87,4 +89,31 @@ it('asks for the password on every show and hides at once with no dialog', funct
         ->assertInfolistActionNotMounted('salary', 'toggle_salary')
         ->assertDontSee('12,345.00')
         ->assertInfolistActionHasLabel('salary', 'toggle_salary', __('Show'));
+});
+
+it('deletes the account from the profile after a confirmation and logs the employee out', function () {
+    $this->actingAs(dashboardUser());
+    $employee = Employee::factory()->create();
+    $employee->createToken('phone');
+
+    Livewire::test(ViewEmployee::class, ['record' => $employee->getRouteKey()])
+        ->assertActionDoesNotExist('reset_password')
+        ->mountAction('delete')
+        ->assertActionMounted('delete')
+        ->callMountedAction()
+        ->assertRedirect(EmployeeResource::getUrl('index'));
+
+    expect($employee->fresh()->trashed())->toBeTrue()
+        ->and($employee->tokens()->count())->toBe(0);
+});
+
+it('deletes the account from the employees list', function () {
+    $this->actingAs(dashboardUser());
+    $employee = Employee::factory()->create();
+
+    Livewire::test(ListEmployees::class)
+        ->assertTableActionDoesNotExist('reset_password')
+        ->callTableAction('delete', $employee);
+
+    expect($employee->fresh()->trashed())->toBeTrue();
 });

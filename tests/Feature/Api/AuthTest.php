@@ -59,6 +59,14 @@ describe('login', function () {
             ->assertJsonValidationErrors(['login', 'password', 'device_name'], 'data.errors');
     });
 
+    it('accepts the phone written as a local number', function () {
+        $employee = Employee::factory()->create(['phone' => '+201093203745', 'password' => 'Secret123']);
+
+        $this->postJson('/api/v1/auth/login', ['login' => '01093203745', 'password' => 'Secret123', 'device_name' => 'Pixel'])
+            ->assertOk()
+            ->assertJsonPath('data.employee.id', $employee->id);
+    });
+
     it('answers in English when Accept-Language is en', function () {
         $this->postJson('/api/v1/auth/login', ['login' => 'x', 'password' => 'y', 'device_name' => 'z'], ['Accept-Language' => 'en'])
             ->assertUnauthorized()

@@ -63,8 +63,12 @@ class AttendanceScanService
         };
 
         try {
-            // 1 + 2. Signature, site and (rotating) code age against the server clock.
-            $site = $this->qrCodes->verify($input['code'], Settings::int('qr_max_age_seconds'), $now)['site'];
+            // The scan log knows three results only: accepted, invalid_code (a wrong code: forged, another
+            // company's, or not usable now) and fake_location (any position that cannot be trusted). The app
+            // still gets the precise message for each case.
+
+            // 1 + 2. Signature and site (codes do not expire).
+            $site = $this->qrCodes->verify($input['code'])['site'];
 
             // 3. Position: not mocked, accurate enough, inside the site radius.
             if ($site->latitude === null || $site->longitude === null) {
@@ -77,17 +81,17 @@ class AttendanceScanService
 
             $maxError = Settings::int('max_location_error_meters');
             if ($accuracy > $maxError) {
-                throw new ApiException('weak_location', 422, ['meters' => $maxError]);
+                throw new ApiException('fake_location', 422, ['meters' => $maxError], messageKey: 'weak_location');
             }
 
             $distance = (int) round(Geo::distanceMeters($latitude, $longitude, $site->latitude, $site->longitude));
             if ($distance > $site->radius_meters) {
-                throw new ApiException('outside_site', 422, ['distance' => $distance], ['distance_meters' => $distance]);
+                throw new ApiException('fake_location', 422, ['distance' => $distance], ['distance_meters' => $distance], messageKey: 'outside_site');
             }
 
             // 4. The employee may use this site.
             if (! $employee->canUseSite($site)) {
-                throw new ApiException('site_not_allowed', 403);
+                throw new ApiException('invalid_code', messageKey: 'site_not_allowed');
             }
 
             // 5–7. Record with the server clock in the site's day.
@@ -98,7 +102,7 @@ class AttendanceScanService
             throw $exception;
         }
 
-        $log($result->ignored ? AttendanceScan::ResultIgnored : AttendanceScan::ResultAccepted, $result->record);
+        $log(AttendanceScan::ResultAccepted, $result->record);
 
         if (! $result->ignored) {
             $this->notifyRecorded($employee, $result, $site);
@@ -142,7 +146,7 @@ class AttendanceScanService
         }
 
         if ($record->check_out_at !== null && $record->check_out_method !== AttendanceMethod::Barcode) {
-            throw new ApiException('already_checked_out');
+            throw new ApiException('invalid_code', messageKey: 'already_checked_out');
         }
 
         $previous = CarbonImmutable::instance($record->check_out_at ?? $record->check_in_at);

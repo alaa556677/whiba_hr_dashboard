@@ -84,9 +84,9 @@ class AttendanceSiteResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make(AttendanceSite::localizedColumn('name'))->label(__('Name'))->searchable(['name_ar', 'name_en'])->sortable(),
+                TextColumn::make(AttendanceSite::localizedColumn('name'))->label(__('Name'))->searchable(['name_ar', 'name_en']),
                 TextColumn::make('address')->label(__('Address'))->searchable()->limit(40)->toggleable(),
-                TextColumn::make('radius_meters')->label(__('Radius'))->suffix(' '.__('m'))->sortable(),
+                TextColumn::make('radius_meters')->label(__('Radius'))->suffix(' '.__('m')),
                 TextColumn::make('qr_mode')->label(__('QR mode'))->badge(),
                 TextColumn::make('qr_version')->label(__('QR version'))->prefix('v'),
                 TextColumn::make('employees_count')->label(__('Employees'))->counts('employees')->badge(),

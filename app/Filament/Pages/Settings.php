@@ -102,7 +102,6 @@ class Settings extends Page implements HasForms
                     Tabs\Tab::make(__('Attendance'))->icon('heroicon-o-clock')->columns(2)->schema([
                         CheckboxList::make('work_days')->label(__('Default work days'))->options(fn (): array => array_map('strval', ShiftResource::dayOptions()))->columns(4)->columnSpanFull(),
                         $number('late_allowance_minutes', 'Monthly late allowance', 'minutes'),
-                        $number('qr_max_age_seconds', 'QR code max age', 'seconds'),
                         $number('max_location_error_meters', 'Max GPS error', 'meters'),
                         $number('scan_ignore_seconds', 'Ignore repeated scans within', 'seconds'),
                         $number('correction_deadline_days', 'Punch correction deadline (days after month end)'),
@@ -166,7 +165,7 @@ class Settings extends Page implements HasForms
         $values['advance_installment_choices'] = collect($values['advance_installment_choices'] ?? [])
             ->map(fn ($value): int => (int) $value)->filter()->unique()->sort()->values()->all();
 
-        foreach (['pay_day', 'late_allowance_minutes', 'qr_max_age_seconds', 'max_location_error_meters', 'scan_ignore_seconds',
+        foreach (['pay_day', 'late_allowance_minutes', 'max_location_error_meters', 'scan_ignore_seconds',
             'correction_deadline_days', 'penalty_repeat_window_months', 'permissions_per_month', 'salary_days_per_month'] as $key) {
             $values[$key] = (int) $values[$key];
         }

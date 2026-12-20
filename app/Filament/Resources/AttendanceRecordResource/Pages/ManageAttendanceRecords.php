@@ -31,8 +31,8 @@ class ManageAttendanceRecords extends ManageRecords
     {
         return [
             Action::make('monthly_sheet')
-                ->label(__('Monthly sheet'))
-                ->icon('heroicon-o-table-cells')
+                ->label(__('Export monthly sheet to Excel'))
+                ->icon('heroicon-o-arrow-down-tray')
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('export', AttendanceRecord::class))
                 ->form([

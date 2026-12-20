@@ -72,11 +72,11 @@ class ShiftResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('Name'))->searchable(),
                 TextColumn::make('period')->label(__('Shift period'))->badge()
-                    ->color(fn (ShiftPeriod $state): string => $state === ShiftPeriod::Morning ? 'warning' : 'info')->sortable(),
-                TextColumn::make('start_time')->label(__('Start time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5)),
-                TextColumn::make('end_time')->label(__('End time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5)),
+                    ->color(fn (ShiftPeriod $state): string => $state === ShiftPeriod::Morning ? 'warning' : 'info'),
+                TextColumn::make('start_time')->label(__('Start time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5))->sortable(),
+                TextColumn::make('end_time')->label(__('End time'))->formatStateUsing(fn ($state): string => substr((string) $state, 0, 5))->sortable(),
                 TextColumn::make('work_days')->label(__('Work days'))
                     ->formatStateUsing(fn ($state, Shift $record): string => collect($record->workDays())->map(fn (int $day) => static::dayOptions()[$day] ?? $day)->join('، ')),
                 TextColumn::make('grace_minutes')->label(__('Grace minutes')),

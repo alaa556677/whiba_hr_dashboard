@@ -28,7 +28,6 @@ class EditEmployee extends EditRecord
             $this->getSaveFormAction()->formId('form'),
             Actions\ViewAction::make(),
             Actions\ActionGroup::make(EmployeeResource::accountActions(Actions\Action::class)),
-            Actions\DeleteAction::make(),
             Actions\RestoreAction::make(),
         ];
     }

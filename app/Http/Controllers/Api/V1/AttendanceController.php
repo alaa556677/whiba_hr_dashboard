@@ -81,7 +81,7 @@ class AttendanceController extends Controller
     #[OA\Post(
         path: '/attendance/scan',
         operationId: 'attendanceScan',
-        description: "Send the scanned QR content with a fresh GPS position. The server checks the signature, the code age (server clock), the position (not mocked, accuracy, radius) and the allowed sites, then records the time with the server clock. First scan of the day = check-in, next = check-out (later scans update the check-out; scans within 1 minute are ignored).\n\nRefusals: expired_code, invalid_code, outside_site (data.distance_meters), fake_location, weak_location, site_not_allowed, already_checked_out.",
+        description: "Send the scanned QR content with a fresh GPS position. The server checks the signature and the site (codes do not expire), the position (not mocked, accuracy, radius) and the allowed site, then records the time with the server clock. First scan of the day = check-in, next = check-out (later scans update the check-out; scans within 1 minute are ignored).\n\nRefusals (the message says which case): invalid_code (forged or unknown code, another company's code, already checked out manually) and fake_location (mocked position, weak accuracy, or outside the radius with data.distance_meters).",
         summary: 'Check in / check out by QR code',
         security: [['bearerAuth' => []]],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['code', 'latitude', 'longitude', 'accuracy', 'is_mocked'], properties: [
@@ -97,8 +97,8 @@ class AttendanceController extends Controller
         responses: [
             new EnvelopeResponse('ScanResult'),
             new ErrorResponse('Unauthenticated'),
-            new ErrorResponse('Forbidden', 'site_not_allowed, account_suspended'),
-            new ErrorResponse('ValidationError', 'validation_error, expired_code, invalid_code, outside_site, fake_location, weak_location, already_checked_out'),
+            new ErrorResponse('Forbidden', 'account_suspended'),
+            new ErrorResponse('ValidationError', 'validation_error, invalid_code, fake_location'),
             new ErrorResponse('TooManyRequests'),
         ],
     )]
