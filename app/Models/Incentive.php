@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\IncentiveType;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'employee_id', 'type', 'title_ar', 'title_en', 'amount', 'month', 'created_by', 'approved_by',
     'approved_by_name', 'approved_at', 'source_type', 'source_id',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class Incentive extends Model
 {
     use HasFactory, HasTranslations, LogsChanges, SoftDeletes;

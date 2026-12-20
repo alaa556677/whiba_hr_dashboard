@@ -584,5 +584,10 @@
     "WhatsApp chat with :name is ready": "محادثة واتساب مع :name جاهزة",
     "Change country": "تغيير الدولة",
     "Search for a country": "ابحث عن دولة",
-    "No countries found": "لا توجد دولة بهذا الاسم"
+    "No countries found": "لا توجد دولة بهذا الاسم",
+    "Email or username": "البريد الإلكتروني أو اسم المستخدم",
+    "Company admin account": "حساب إدارة الشركة",
+    "The company admin signs in to the dashboard with this username and password, and sees and manages only this company's employees.": "يسجّل مدير الشركة الدخول إلى لوحة التحكم باسم المستخدم وكلمة المرور هذين، ولا يرى ولا يدير إلا موظفي هذه الشركة.",
+    "Company Admin": "مدير شركة",
+    "A user tied to a company sees and manages only that company's employees.": "المستخدم المرتبط بشركة لا يرى ولا يدير إلا موظفي هذه الشركة."
 }

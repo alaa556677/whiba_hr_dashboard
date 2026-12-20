@@ -8,7 +8,9 @@ use App\Enums\PayrollStatus;
 use App\Enums\PayslipItemCategory;
 use App\Enums\PayslipItemKind;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'earnings_total', 'social_insurance', 'income_tax', 'loan_installment', 'penalties_total', 'deductions_total',
     'net', 'payment_method', 'bank_account_last4', 'status', 'pdf_path',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class Payslip extends Model
 {
     use HasFactory, LogsChanges;

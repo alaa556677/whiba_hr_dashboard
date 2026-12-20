@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\InstallmentStatus;
 use App\Enums\LoanStatus;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'employee_id', 'request_id', 'amount', 'installments_count', 'monthly_installment', 'start_month', 'reason',
     'status', 'paid_amount', 'remaining_amount',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class Loan extends Model
 {
     use HasFactory, LogsChanges, SoftDeletes;

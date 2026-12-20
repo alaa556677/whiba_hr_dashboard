@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'employee_id', 'site_id', 'code', 'client_time', 'server_time', 'lat', 'lng', 'accuracy', 'is_mocked',
     'device_info', 'result', 'distance_meters', 'attendance_record_id',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class AttendanceScan extends Model
 {
     use HasFactory;

@@ -6,8 +6,10 @@ use App\Enums\CustodyCategory;
 use App\Enums\CustodyCondition;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Database\Factories\CustodyItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'employee_id', 'name_ar', 'name_en', 'category', 'serial_number', 'received_at', 'condition', 'notes',
     'handed_by', 'returned_at', 'returned_to',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class CustodyItem extends Model
 {
     /** @use HasFactory<CustodyItemFactory> */

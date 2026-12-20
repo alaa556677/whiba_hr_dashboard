@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * "Used 4 days · Booked 3 days (approved) · 14 days available of 21".
  */
 #[Fillable(['employee_id', 'leave_type_id', 'year', 'total_days', 'carried_over_days', 'used_days', 'booked_days', 'expires_at'])]
+#[ScopedBy([CompanyScope::class])]
 class LeaveBalance extends Model
 {
     use HasFactory, LogsChanges;

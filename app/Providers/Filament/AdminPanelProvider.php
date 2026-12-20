@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\EmployeeRequestResource\Pages\ListEmployeeRequests;
 use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
@@ -51,7 +52,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->spa()
             ->spaUrlExceptions(fn (): array => [
                 url('admin/documents/*'),

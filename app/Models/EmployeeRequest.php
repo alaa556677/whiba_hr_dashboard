@@ -7,7 +7,9 @@ use App\Enums\RequestStepName;
 use App\Enums\RequestType;
 use App\Enums\StepStatus;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'employee_id', 'type', 'status', 'title', 'summary', 'payload', 'attachments', 'is_confidential',
     'current_step', 'decided_by', 'decided_at', 'decision_note', 'result_file',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class EmployeeRequest extends Model
 {
     use HasFactory, LogsChanges, SoftDeletes;

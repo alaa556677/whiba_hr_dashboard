@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\NotificationCategory;
 use App\Models\Concerns\HasTranslations;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * broadcast reads are tracked per employee in employee_notification_reads.
  */
 #[Fillable(['employee_id', 'category', 'title_ar', 'title_en', 'body_ar', 'body_en', 'data', 'read_at', 'sent_by', 'batch'])]
+#[ScopedBy([CompanyScope::class])]
 class EmployeeNotification extends Model
 {
     use HasFactory, HasTranslations;

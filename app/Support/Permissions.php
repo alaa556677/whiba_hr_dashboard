@@ -95,6 +95,12 @@ class Permissions
                 'requests.view', 'requests.approve',
                 'attendance.view', 'employees.view', 'leave_balances.view',
             ],
+            // Manages one company's employees; every list it sees is limited to that company (CompanyScope).
+            User::RoleCompanyAdmin => [
+                ...$for(['employees', 'custody', 'documents']),
+                ...$for(['attendance', 'attendance_scans', 'leave_balances'], ['view', 'export']),
+                'requests.view', 'requests.export', 'requests.view_all',
+            ],
         ];
     }
 }

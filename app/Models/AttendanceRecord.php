@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Enums\AttendanceMethod;
 use App\Enums\AttendanceStatus;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'check_out_lng', 'check_out_accuracy', 'late_minutes', 'early_leave_minutes', 'worked_minutes', 'overtime_minutes',
     'status', 'leave_type_id', 'notes', 'edited_by', 'closed_at',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class AttendanceRecord extends Model
 {
     use HasFactory, LogsChanges, SoftDeletes;

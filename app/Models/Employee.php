@@ -6,9 +6,11 @@ use App\Enums\EmployeeStatus;
 use App\Enums\LoanStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,9 +36,22 @@ use Laravel\Sanctum\HasApiTokens;
     'language', 'notifications_enabled', 'fcm_token', 'last_login_at',
 ])]
 #[Hidden(['password', 'password_encrypted', 'remember_token', 'fcm_token', 'national_id'])]
+#[ScopedBy([CompanyScope::class])]
 class Employee extends Authenticatable
 {
     use HasApiTokens, HasFactory, LogsChanges, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        // A company admin can only add or move employees into their own company.
+        static::saving(function (Employee $employee): void {
+            $companyId = User::currentScopedCompanyId();
+
+            if ($companyId !== null) {
+                $employee->attendance_site_id = $companyId;
+            }
+        });
+    }
 
     /**
      * Find an employee by username, email or phone (what the app's login field accepts).

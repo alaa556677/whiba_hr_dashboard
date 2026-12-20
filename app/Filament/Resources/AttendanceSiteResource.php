@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Notifications\Notification;
 use Filament\Tables;
@@ -23,6 +24,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
 
 /**
  * Companies (attendance sites, spec 7.6): location + radius, kiosk screen,
@@ -77,7 +79,47 @@ class AttendanceSiteResource extends BaseResource
                 TextInput::make('longitude')->label(__('Longitude'))->numeric()->required()->minValue(-180)->maxValue(180)->default(31.2357),
                 TextInput::make('radius_meters')->label(__('Allowed radius (meters)'))->numeric()->required()->minValue(5)->maxValue(5000)->default(15),
             ]),
+            static::adminAccountSection(),
         ]);
+    }
+
+    /**
+     * The company admin's sign-in: a dashboard account that manages only this company's employees.
+     * Its fields are not company columns; the create and edit pages hand them to CompanyAdminAccountService.
+     */
+    public static function adminAccountSection(): Section
+    {
+        $hasAccount = fn (?AttendanceSite $record): bool => $record?->adminUser()->exists() ?? false;
+
+        return Section::make(__('Company admin account'))
+            ->description(__('The company admin signs in to the dashboard with this username and password, and sees and manages only this company\'s employees.'))
+            ->icon('heroicon-o-key')
+            ->columns(2)
+            ->visible(fn (): bool => Gate::allows('users.create'))
+            ->schema([
+                TextInput::make('admin_username')->label(__('Username'))
+                    ->minLength(3)->maxLength(50)
+                    ->regex('/^[A-Za-z0-9._-]+$/')
+                    ->validationMessages(['regex' => __('Use English letters, numbers, dots, dashes or underscores only.')])
+                    ->rule(fn (?AttendanceSite $record) => Rule::unique('users', 'username')->ignore($record?->adminUser()->value('id')))
+                    ->required(fn (Get $get, ?AttendanceSite $record): bool => filled($get('admin_password')) || $hasAccount($record))
+                    ->afterStateHydrated(fn (TextInput $component, ?AttendanceSite $record) => $component->state($record?->adminUser()->value('username')))
+                    ->prefixIcon('heroicon-o-at-symbol')
+                    ->extraInputAttributes(['dir' => 'ltr'])
+                    ->autocomplete('off'),
+                TextInput::make('admin_password')
+                    ->label(fn (?AttendanceSite $record): string => $hasAccount($record) ? __('New password') : __('Password'))
+                    ->helperText(fn (?AttendanceSite $record): string => $hasAccount($record)
+                        ? __('Leave empty to keep the current password.')
+                        : __('At least 8 characters with an uppercase letter and a number.'))
+                    ->password()->revealable()
+                    ->required(fn (Get $get, ?AttendanceSite $record): bool => filled($get('admin_username')) && ! $hasAccount($record))
+                    ->minLength(8)->maxLength(100)
+                    ->rule('regex:/[A-Z]/')->rule('regex:/[0-9]/')
+                    ->validationMessages(['regex' => __('validation.password_rules')])
+                    ->extraInputAttributes(['dir' => 'ltr'])
+                    ->autocomplete('new-password'),
+            ]);
     }
 
     public static function table(Table $table): Table

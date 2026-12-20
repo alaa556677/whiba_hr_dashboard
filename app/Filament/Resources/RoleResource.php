@@ -100,7 +100,7 @@ class RoleResource extends BaseResource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make()->visible(fn (Role $record): bool => ! in_array($record->name, [User::RoleSuperAdmin, User::RoleHr, User::RoleFinance, User::RoleManager], true)),
+                Tables\Actions\DeleteAction::make()->visible(fn (Role $record): bool => ! in_array($record->name, [User::RoleSuperAdmin, User::RoleHr, User::RoleFinance, User::RoleManager, User::RoleCompanyAdmin], true)),
             ]);
     }
 

@@ -15,6 +15,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobTitle;
 use App\Models\Shift;
+use App\Models\User;
 use App\Services\Employees\EmployeeAccountService;
 use App\Support\PhoneNumber;
 use Filament\Actions\DeleteAction;
@@ -242,7 +243,11 @@ class EmployeeResource extends BaseResource
             Select::make('attendance_site_id')->label(__('Company'))
                 ->helperText(__('The employee can only record attendance with this company\'s QR code.'))
                 ->relationship('company', AttendanceSite::localizedColumn('name'))
-                ->searchable()->preload()->required(),
+                ->searchable()->preload()->required()
+                // A company admin's employees always belong to their company.
+                ->default(fn (): ?int => User::currentScopedCompanyId())
+                ->disabled(fn (): bool => User::currentScopedCompanyId() !== null)
+                ->dehydrated(),
         ];
     }
 

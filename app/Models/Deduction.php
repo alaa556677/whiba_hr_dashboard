@@ -7,7 +7,9 @@ use App\Enums\ItemStatus;
 use App\Enums\PenaltyAction;
 use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\LogsChanges;
+use App\Models\Scopes\CompanyScope;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'title_ar', 'title_en', 'description_ar', 'description_en', 'source_type', 'source_id', 'is_appealable',
     'status', 'created_by',
 ])]
+#[ScopedBy([CompanyScope::class])]
 class Deduction extends Model
 {
     use HasFactory, HasTranslations, LogsChanges, SoftDeletes;
