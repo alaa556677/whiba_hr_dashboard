@@ -2,16 +2,12 @@
 
 namespace App\Filament\Resources\EmployeeResource\Pages;
 
-use App\Filament\Resources\CustodyItemResource;
 use App\Filament\Resources\EmployeeResource;
-use App\Models\CustodyItem;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Wizard\Step;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Gate;
 
 /**
  * Adding an employee walks through the profile one step at a time; the employee is saved only from the last step.
@@ -35,26 +31,7 @@ class CreateEmployee extends CreateRecord
      */
     public function getSteps(): array
     {
-        return [
-            Step::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema(EmployeeResource::personalFields()),
-            Step::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(EmployeeResource::accountFields()),
-            Step::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema(EmployeeResource::jobFields()),
-            Step::make(__('Salary'))->icon('heroicon-o-banknotes')->columns(2)
-                ->visible(fn (): bool => EmployeeResource::canManageSalary())
-                ->schema(EmployeeResource::salaryFields()),
-            Step::make(__('Custody'))->icon('heroicon-o-computer-desktop')
-                ->visible(fn (): bool => Gate::allows('create', CustodyItem::class))
-                ->schema([
-                    Repeater::make('custodyItems')->hiddenLabel()
-                        ->relationship()
-                        ->schema(CustodyItemResource::fields(withEmployee: false))
-                        ->columns(2)
-                        ->defaultItems(0)
-                        ->reorderable(false)
-                        ->addActionLabel(__('Hand over custody'))
-                        ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => CustodyItemResource::fillHandedBy($data)),
-                ]),
-        ];
+        return EmployeeResource::wizardSteps();
     }
 
     protected function getCreateFormAction(): Action

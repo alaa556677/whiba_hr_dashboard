@@ -9,6 +9,7 @@ use App\Filament\Resources\EmployeeResource\RelationManagers;
 use App\Filament\Support\Exports;
 use App\Filament\Support\Fields;
 use App\Models\AttendanceSite;
+use App\Models\CustodyItem;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobTitle;
@@ -24,8 +25,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Wizard\Step;
 use Filament\Forms\Form;
 use Filament\Forms\Set;
+use Filament\Infolists\Components\Actions\Action as InfolistAction;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\ActionSize;
 use Filament\Tables;
@@ -63,6 +70,11 @@ class EmployeeResource extends BaseResource
 
     protected static ?string $recordTitleAttribute = 'first_name';
 
+    /**
+     * What the profile shows in place of the app password and salary values until the admin confirms their password.
+     */
+    public const HiddenValue = '••••••';
+
     public static function getGlobalSearchResultTitle(Model $record): string
     {
         return "{$record->full_name} · {$record->employee_code}";
@@ -84,6 +96,103 @@ class EmployeeResource extends BaseResource
                     ->visible(fn (): bool => static::canManageSalary())
                     ->schema(static::salaryFields()),
             ]),
+        ]);
+    }
+
+    /**
+     * The add-employee wizard; editing opens the same steps filled with the employee's data.
+     * Custody is handed over only while adding: afterwards it is managed from the profile.
+     *
+     * @return list<Step>
+     */
+    public static function wizardSteps(bool $withCustody = true): array
+    {
+        return array_values(array_filter([
+            Step::make(__('Personal'))->icon('heroicon-o-user')->columns(2)->schema(static::personalFields()),
+            Step::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->columns(2)->schema(static::accountFields()),
+            Step::make(__('Job'))->icon('heroicon-o-briefcase')->columns(2)->schema(static::jobFields()),
+            Step::make(__('Salary'))->icon('heroicon-o-banknotes')->columns(2)
+                ->visible(fn (): bool => static::canManageSalary())
+                ->schema(static::salaryFields()),
+            $withCustody ? Step::make(__('Custody'))->icon('heroicon-o-computer-desktop')
+                ->visible(fn (): bool => Gate::allows('create', CustodyItem::class))
+                ->schema([
+                    Repeater::make('custodyItems')->hiddenLabel()
+                        ->relationship()
+                        ->schema(CustodyItemResource::fields(withEmployee: false))
+                        ->columns(2)
+                        ->defaultItems(0)
+                        ->reorderable(false)
+                        ->addActionLabel(__('Hand over custody'))
+                        ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => CustodyItemResource::fillHandedBy($data)),
+                ]) : null,
+        ]));
+    }
+
+    /**
+     * The profile shows every part of the employee's data at once, in compact sections one under another.
+     */
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        $columns = ['default' => 1, 'sm' => 2, 'lg' => 4];
+
+        return $infolist->schema([
+            Section::make(__('Personal'))->icon('heroicon-o-user')->compact()->columns($columns)->schema([
+                TextEntry::make('full_name')->label(__('Name'))->weight('bold'),
+                TextEntry::make('phone')->label(__('Phone'))->placeholder('—')->extraAttributes(['class' => 'whiba-ltr']),
+                TextEntry::make('email')->label(__('Email'))->placeholder('—'),
+                TextEntry::make('language')->label(__('App language'))
+                    ->formatStateUsing(fn (?string $state): string => $state === 'en' ? 'English' : 'العربية'),
+                TextEntry::make('national_id')->label(__('National ID'))->placeholder('—'),
+                TextEntry::make('national_id_expires_at')->label(__('National ID expiry'))->date()->placeholder('—'),
+                ImageEntry::make('avatar_url')->label(__('Photo'))->circular()->size(56)
+                    ->visible(fn (Employee $record): bool => filled($record->avatar)),
+            ]),
+            Section::make(__('App account'))->icon('heroicon-o-device-phone-mobile')->compact()->columns($columns)->schema([
+                TextEntry::make('username')->label(__('Username'))->prefix('@')->extraAttributes(['class' => 'whiba-ltr']),
+                TextEntry::make('password_encrypted')->label(__('Password'))->extraAttributes(['class' => 'whiba-ltr'])
+                    ->state(fn (Employee $record, $livewire): string => match (true) {
+                        ! $livewire->isPasswordRevealed => static::HiddenValue,
+                        default => $record->readablePassword() ?? __('Not saved, reset the password to show it'),
+                    })
+                    ->suffixAction(fn ($livewire): InfolistAction => $livewire->togglePasswordAction())
+                    ->visible(fn (Employee $record): bool => Gate::allows('update', $record)),
+                TextEntry::make('status')->label(__('Status'))->badge(),
+                TextEntry::make('last_login_at')->label(__('Last login'))->since()->placeholder('—'),
+            ]),
+            Section::make(__('Job'))->icon('heroicon-o-briefcase')->compact()->columns($columns)->schema([
+                TextEntry::make('employee_code')->label(__('Employee code')),
+                TextEntry::make('department.'.Department::localizedColumn())->label(__('Department'))->placeholder('—'),
+                TextEntry::make('jobTitle.'.JobTitle::localizedColumn())->label(__('Job title'))->placeholder('—'),
+                TextEntry::make('manager.first_name')->label(__('Direct manager'))
+                    ->formatStateUsing(fn (Employee $record): string => (string) $record->manager?->full_name)->placeholder('—'),
+                TextEntry::make('hire_date')->label(__('Hire date'))->date()->placeholder('—'),
+                TextEntry::make('shift.name')->label(__('Shift'))->placeholder('—'),
+                TextEntry::make('company.'.AttendanceSite::localizedColumn('name'))->label(__('Company'))->placeholder('—'),
+            ]),
+            Section::make(__('Salary'))->key('salary')->icon('heroicon-o-banknotes')->compact()->columns($columns)
+                ->visible(fn (): bool => static::canManageSalary())
+                ->headerActions([fn ($livewire): InfolistAction => $livewire->toggleSalaryAction()])
+                ->schema([
+                    TextEntry::make('basic_salary')->label(__('Basic salary'))
+                        ->formatStateUsing(fn ($state, $livewire): string => $livewire->isSalaryRevealed ? number_format((float) $state, 2) : static::HiddenValue),
+                    TextEntry::make('insured_wage')->label(__('Insured wage'))
+                        ->formatStateUsing(fn ($state, $livewire): string => $livewire->isSalaryRevealed ? number_format((float) $state, 2) : static::HiddenValue),
+                    TextEntry::make('payment_method')->label(__('Payment method'))->badge()->color('gray')
+                        ->formatStateUsing(fn (PaymentMethod $state, $livewire): string => $livewire->isSalaryRevealed ? $state->getLabel() : static::HiddenValue),
+                    TextEntry::make('bank_name')->label(__('Bank name'))->placeholder('—')
+                        ->formatStateUsing(fn ($state, $livewire): string => $livewire->isSalaryRevealed ? (string) $state : static::HiddenValue),
+                    TextEntry::make('bank_account_last4')->label(__('Account last 4 digits'))->placeholder('—')
+                        ->formatStateUsing(fn ($state, $livewire): string => $livewire->isSalaryRevealed ? (string) $state : static::HiddenValue),
+                    TextEntry::make('allowances')->label(__('Allowances'))->columnSpan(['default' => 1, 'sm' => 2, 'lg' => 3])
+                        ->state(fn (Employee $record, $livewire): array => $livewire->isSalaryRevealed
+                            ? collect($record->allowances ?? [])
+                                ->filter(fn ($item): bool => is_array($item) && filled($item['amount'] ?? null))
+                                ->map(fn (array $item): string => ($item[app()->getLocale() === 'en' ? 'name_en' : 'name_ar'] ?? $item['code'] ?? '').': '.number_format((float) $item['amount'], 2))
+                                ->values()->all()
+                            : [static::HiddenValue])
+                        ->badge()->color('gray')->placeholder('—'),
+                ]),
         ]);
     }
 

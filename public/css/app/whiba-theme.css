@@ -253,3 +253,48 @@
     -webkit-appearance: none;
     margin: 0;
 }
+
+/*
+ * Employee profile lists: switching tabs shows a loader over the list while the next one loads
+ * underneath, then fades it in, so the page does not jump.
+ */
+.whiba-relation-panels {
+    position: relative;
+}
+
+/* While loading, the list area is one fixed-height box right under the tabs, the same for every tab. */
+.whiba-relation-panels.is-loading {
+    height: 18rem;
+    overflow: hidden;
+}
+
+.whiba-relation-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background-color: var(--whiba-card-bg);
+    border: 1px solid var(--whiba-border);
+    border-radius: 24px;
+    color: var(--whiba-text-secondary);
+    font-size: 0.875rem;
+}
+
+.whiba-relation-loader-icon {
+    width: 2rem;
+    height: 2rem;
+    color: var(--whiba-primary);
+}
+
+.whiba-relation-content,
+.whiba-fade {
+    transition: opacity 0.3s ease;
+}
+
+.whiba-fade-out {
+    opacity: 0;
+}

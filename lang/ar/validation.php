@@ -11,6 +11,7 @@ return [
         'file' => 'يجب أن يكون حجم :attribute بين :min و :max كيلوبايت.',
     ],
     'boolean' => 'يجب أن تكون قيمة :attribute صحيحة أو خاطئة.',
+    'current_password' => 'كلمة المرور غير صحيحة.',
     'confirmed' => 'تأكيد :attribute غير متطابق.',
     'date' => ':attribute ليس تاريخًا صحيحًا.',
     'date_format' => 'لا يتوافق :attribute مع الشكل :format.',

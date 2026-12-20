@@ -16,7 +16,7 @@ trait LogsChanges
     {
         return LogOptions::defaults()
             ->logAll()
-            ->logExcept(['password', 'remember_token', 'qr_secret', 'fcm_token', 'updated_at', 'created_at'])
+            ->logExcept(['password', 'password_encrypted', 'remember_token', 'qr_secret', 'fcm_token', 'updated_at', 'created_at'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->useLogName(class_basename(static::class));

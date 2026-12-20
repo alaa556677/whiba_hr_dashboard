@@ -556,5 +556,12 @@
     "minutes": "دقيقة",
     "months": "شهور",
     "seconds": "ثانية",
-    "{0} today|{1} in 1 day|[2,*] in :count days": "{0} اليوم|{1} بعد يوم واحد|[2,10] بعد :count أيام|[11,*] بعد :count يومًا"
+    "{0} today|{1} in 1 day|[2,*] in :count days": "{0} اليوم|{1} بعد يوم واحد|[2,10] بعد :count أيام|[11,*] بعد :count يومًا",
+    "Show": "إظهار",
+    "Hide": "إخفاء",
+    "Confirm your password": "تأكيد كلمة المرور",
+    "Enter your dashboard password to show the salary details.": "اكتب كلمة مرور لوحة التحكم الخاصة بك لإظهار بيانات الراتب.",
+    "Enter your dashboard password to show the employee's app password.": "اكتب كلمة مرور لوحة التحكم الخاصة بك لإظهار كلمة مرور التطبيق للموظف.",
+    "Not saved, reset the password to show it": "غير محفوظة، أعد تعيين كلمة المرور لتظهر هنا",
+    "Loading...": "جاري التحميل..."
 }

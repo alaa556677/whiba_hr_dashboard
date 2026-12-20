@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -30,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
     'payment_method', 'bank_name', 'bank_account_last4', 'national_id', 'national_id_expires_at', 'insured_wage',
     'language', 'notifications_enabled', 'fcm_token', 'last_login_at',
 ])]
-#[Hidden(['password', 'remember_token', 'fcm_token', 'national_id'])]
+#[Hidden(['password', 'password_encrypted', 'remember_token', 'fcm_token', 'national_id'])]
 class Employee extends Authenticatable
 {
     use HasApiTokens, HasFactory, LogsChanges, SoftDeletes;
@@ -59,7 +61,6 @@ class Employee extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
             'hire_date' => 'date',
             'status' => EmployeeStatus::class,
             'basic_salary' => 'decimal:2',
@@ -241,6 +242,28 @@ class Employee extends Authenticatable
     /**
      * Usernames are stored in lower case so the login is case-insensitive.
      */
+    /**
+     * A plain password set by the admin is hashed for login and also kept encrypted, so the admin can
+     * show it again on the profile after confirming their own password. An already-hashed value is
+     * stored as is, with no readable copy.
+     */
+    protected function password(): Attribute
+    {
+        return Attribute::set(fn (?string $value): array => match (true) {
+            blank($value) => ['password' => $value],
+            Hash::isHashed($value) => ['password' => $value, 'password_encrypted' => null],
+            default => ['password' => Hash::make($value), 'password_encrypted' => Crypt::encryptString($value)],
+        });
+    }
+
+    /**
+     * The app password the admin last set, or null when it was set before copies were kept.
+     */
+    public function readablePassword(): ?string
+    {
+        return filled($this->password_encrypted) ? Crypt::decryptString($this->password_encrypted) : null;
+    }
+
     protected function username(): Attribute
     {
         return Attribute::set(fn (?string $value): ?string => filled($value) ? mb_strtolower(trim($value)) : null);
