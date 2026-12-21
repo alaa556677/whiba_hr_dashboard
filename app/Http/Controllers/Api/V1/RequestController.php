@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\RequestCategory;
 use App\Enums\RequestStepName;
 use App\Enums\RequestType;
 use App\Http\Controllers\Controller;
@@ -47,6 +48,7 @@ class RequestController extends Controller
         tags: ['Requests'],
         parameters: [
             new LangHeader,
+            new OA\Parameter(name: 'category', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['attendance_leaves', 'financial', 'complaints', 'documents'])),
             new OA\Parameter(name: 'type', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['leave', 'permission', 'mission', 'correction', 'certificate', 'advance', 'early_payment', 'complaint', 'deduction_appeal'])),
             new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['pending', 'approved', 'rejected', 'completed', 'cancelled'])),
             new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
@@ -60,6 +62,7 @@ class RequestController extends Controller
         $employee = $request->user();
 
         $paginator = $employee->requests()
+            ->when($request->filled('category'), fn ($query) => $query->where('category', $request->input('category')))
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->input('type')))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->input('status')))
             ->latest()
@@ -171,6 +174,14 @@ class RequestController extends Controller
         parameters: [new LangHeader, new OA\Parameter(name: 'type', in: 'query', required: false, schema: new OA\Schema(type: 'string'))],
         responses: [
             new EnvelopeResponse(properties: [
+                new OA\Property(property: 'categories', description: 'The four request groups and the types under each', type: 'array', items: new OA\Items(properties: [
+                    new OA\Property(property: 'code', type: 'string', example: 'attendance_leaves'),
+                    new OA\Property(property: 'name', type: 'string', example: 'حضور وإجازات'),
+                    new OA\Property(property: 'types', type: 'array', items: new OA\Items(properties: [
+                        new OA\Property(property: 'code', type: 'string', example: 'leave'),
+                        new OA\Property(property: 'name', type: 'string', example: 'إجازة'),
+                    ], type: 'object')),
+                ], type: 'object')),
                 new OA\Property(property: 'leave_types', type: 'array', items: new OA\Items(properties: [
                     new OA\Property(property: 'code', type: 'string', example: 'annual'),
                     new OA\Property(property: 'name', type: 'string', example: 'سنوية'),
@@ -215,7 +226,13 @@ class RequestController extends Controller
         $type = $request->filled('type') ? RequestType::from($request->input('type')) : null;
         $wants = fn (RequestType ...$types): bool => $type === null || in_array($type, $types, true);
         $now = CarbonImmutable::now(Settings::timezone());
-        $data = [];
+        $data = [
+            'categories' => array_map(fn (RequestCategory $category): array => [
+                'code' => $category->value,
+                'name' => $category->label(),
+                'types' => array_map(fn (RequestType $requestType): array => ['code' => $requestType->value, 'name' => $requestType->label()], $category->types()),
+            ], RequestCategory::cases()),
+        ];
 
         if ($wants(RequestType::Leave)) {
             $data['leave_types'] = LeaveType::query()->active()->orderBy('id')->get()->map(fn (LeaveType $leaveType): array => [

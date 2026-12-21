@@ -15,6 +15,7 @@ return [
         'certificate' => 'Certificate', 'advance' => 'Advance', 'early_payment' => 'Early payment', 'complaint' => 'Complaint',
         'deduction_appeal' => 'Deduction appeal',
     ],
+    'request_category' => ['attendance_leaves' => 'Attendance & leaves', 'financial' => 'Financial', 'complaints' => 'Complaints & appeals', 'documents' => 'Documents'],
     'request_status' => ['pending' => 'Under review', 'approved' => 'Approved', 'rejected' => 'Rejected', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
     'request_step' => ['manager' => 'Direct manager', 'hr' => 'HR', 'finance' => 'Finance'],
     'step_status' => ['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'skipped' => 'Skipped'],

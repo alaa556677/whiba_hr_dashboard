@@ -24,6 +24,8 @@ class RequestResource extends JsonResource
             'id' => $this->id,
             'type' => $this->type->value,
             'type_label' => $this->type->label(),
+            'category' => $this->type->category()->value,
+            'category_label' => $this->type->category()->label(),
             'title' => $presenter->title($this->resource),
             'summary' => $presenter->summary($this->resource),
             'status' => $this->status->value,
@@ -31,6 +33,7 @@ class RequestResource extends JsonResource
             'current_step' => $this->current_step?->value,
             'current_step_label' => $presenter->currentStepLabel($this->resource),
             'is_confidential' => $this->is_confidential,
+            'is_seen' => $this->read_at !== null,
             'created_at' => Format::dateTime($this->created_at),
         ];
     }

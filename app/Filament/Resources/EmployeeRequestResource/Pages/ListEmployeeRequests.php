@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\EmployeeRequestResource\Pages;
 
-use App\Enums\RequestStatus;
-use App\Enums\RequestType;
+use App\Enums\RequestCategory;
 use App\Filament\Resources\EmployeeRequestResource;
 use App\Filament\Support\FlipsSortDirection;
-use App\Models\User;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,29 +22,31 @@ class ListEmployeeRequests extends ListRecords
 
     public ?string $tableSortDirection = 'desc';
 
+    /**
+     * "Unread" first (a request leaves it once opened), then one tab per category with its unread count.
+     */
     public function getTabs(): array
     {
-        $user = User::current();
-        $pending = EmployeeRequestResource::getEloquentQuery()
-            ->where('status', RequestStatus::Pending)
-            ->selectRaw('type, count(*) as aggregate')
-            ->groupBy('type')
-            ->pluck('aggregate', 'type');
+        $unread = EmployeeRequestResource::getEloquentQuery()
+            ->whereNull('read_at')
+            ->selectRaw('category, count(*) as aggregate')
+            ->groupBy('category')
+            ->pluck('aggregate', 'category');
 
         $tabs = [
-            'mine' => Tab::make(__('Awaiting me'))
-                ->icon('heroicon-o-bell-alert')
-                ->badge(fn (): ?int => EmployeeRequestResource::actionableBy(EmployeeRequestResource::getEloquentQuery(), $user)->count() ?: null)
-                ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $query) => EmployeeRequestResource::actionableBy($query, $user)),
-            'all' => Tab::make(__('All')),
+            'unread' => Tab::make(__('Unread'))
+                ->icon('heroicon-o-envelope')
+                ->badge($unread->sum() ?: null)
+                ->badgeColor('danger')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('read_at')),
         ];
 
-        foreach (RequestType::cases() as $type) {
-            $tabs[$type->value] = Tab::make($type->label())
-                ->badge($pending[$type->value] ?? null)
+        foreach (RequestCategory::cases() as $category) {
+            $tabs[$category->value] = Tab::make($category->label())
+                ->icon($category->icon())
+                ->badge($unread[$category->value] ?? null)
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('type', $type));
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('category', $category));
         }
 
         return $tabs;
@@ -54,6 +54,6 @@ class ListEmployeeRequests extends ListRecords
 
     public function getDefaultActiveTab(): string|int|null
     {
-        return 'mine';
+        return 'unread';
     }
 }

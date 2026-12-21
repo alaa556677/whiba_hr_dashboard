@@ -140,6 +140,7 @@ class EmployeeRequestResource extends BaseResource
                     ->description(fn (EmployeeRequest $record): string => $record->created_at->setTimezone(Settings::timezone())->format('d/m/Y')),
                 Fields::employeeColumn()->sortable(false),
                 TextColumn::make('type')->label(__('Type'))->badge()->color('gray'),
+                TextColumn::make('category')->label(__('Category'))->badge()->color('info')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('title')->label(__('The request'))->description(fn (EmployeeRequest $record): ?string => $record->summary)->wrap()->searchable(),
                 TextColumn::make('status')->label(__('Status'))->badge(),
                 TextColumn::make('current_step')->label(__('Current step'))
@@ -147,10 +148,13 @@ class EmployeeRequestResource extends BaseResource
                     ->placeholder('—'),
                 IconColumn::make('is_confidential')->label(__('Confidential'))->boolean()->trueIcon('heroicon-o-lock-closed')->falseIcon('')->toggleable(),
             ])
+            ->recordClasses(fn (EmployeeRequest $record): ?string => $record->read_at === null ? 'font-bold' : null)
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->label(__('Status'))->options(RequestStatus::options())->multiple(),
                 SelectFilter::make('type')->label(__('Type'))->options(RequestType::options())->multiple(),
+                Filter::make('awaiting_me')->label(__('Awaiting me'))->toggle()
+                    ->query(fn (Builder $query) => ($user = User::current()) ? static::actionableBy($query, $user) : $query),
                 Fields::employeeFilter(),
                 Fields::departmentFilter(),
                 Filter::make('submitted')->form([

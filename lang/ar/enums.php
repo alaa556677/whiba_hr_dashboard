@@ -15,6 +15,7 @@ return [
         'certificate' => 'شهادة', 'advance' => 'سلفة', 'early_payment' => 'سداد مبكر', 'complaint' => 'شكوى',
         'deduction_appeal' => 'تظلم من خصم',
     ],
+    'request_category' => ['attendance_leaves' => 'حضور وإجازات', 'financial' => 'مالية', 'complaints' => 'شكاوى وتظلمات', 'documents' => 'مستندات'],
     'request_status' => ['pending' => 'قيد المراجعة', 'approved' => 'معتمدة', 'rejected' => 'مرفوضة', 'completed' => 'مكتمل', 'cancelled' => 'ملغاة'],
     'request_step' => ['manager' => 'المدير المباشر', 'hr' => 'الموارد البشرية', 'finance' => 'المالية'],
     'step_status' => ['pending' => 'بانتظار القرار', 'approved' => 'معتمدة', 'rejected' => 'مرفوضة', 'skipped' => 'تم التخطي'],

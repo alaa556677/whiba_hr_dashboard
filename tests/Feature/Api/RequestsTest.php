@@ -30,6 +30,29 @@ function leaveBody(array $overrides = []): array
     return ['type' => 'leave', 'leave_type' => 'annual', 'from_date' => '2026-12-13', 'to_date' => '2026-12-15', ...$overrides];
 }
 
+describe('categories', function () {
+    it('stores the category of a request and filters the list by it', function () {
+        $this->postJson('/api/v1/requests', leaveBody())
+            ->assertCreated()
+            ->assertJsonPath('data.category', 'attendance_leaves')
+            ->assertJsonPath('data.is_seen', false);
+
+        expect(EmployeeRequest::query()->sole()->category->value)->toBe('attendance_leaves');
+
+        $this->getJson('/api/v1/requests?category=attendance_leaves')->assertOk()->assertJsonCount(1, 'data.items');
+        $this->getJson('/api/v1/requests?category=financial')->assertOk()->assertJsonCount(0, 'data.items');
+        $this->getJson('/api/v1/requests?category=unknown')->assertUnprocessable();
+    });
+
+    it('lists the four categories with their types in form-data', function () {
+        $this->getJson('/api/v1/requests/form-data')
+            ->assertOk()
+            ->assertJsonCount(4, 'data.categories')
+            ->assertJsonPath('data.categories.0.code', 'attendance_leaves')
+            ->assertJsonPath('data.categories.3.types.0.code', 'certificate');
+    });
+});
+
 describe('store', function () {
     it('creates a leave request that waits for the direct manager', function () {
         $this->postJson('/api/v1/requests', leaveBody())

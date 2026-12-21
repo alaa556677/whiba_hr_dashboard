@@ -40,6 +40,16 @@ enum RequestType: string implements HasLabel
         };
     }
 
+    public function category(): RequestCategory
+    {
+        return match ($this) {
+            self::Leave, self::Permission, self::Mission, self::Correction => RequestCategory::AttendanceLeaves,
+            self::Advance, self::EarlyPayment => RequestCategory::Financial,
+            self::Complaint, self::DeductionAppeal => RequestCategory::Complaints,
+            self::Certificate => RequestCategory::Documents,
+        };
+    }
+
     public function icon(): string
     {
         return match ($this) {

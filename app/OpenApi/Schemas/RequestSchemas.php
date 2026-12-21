@@ -8,6 +8,8 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'id', type: 'integer', example: 12),
     new OA\Property(property: 'type', type: 'string', enum: ['leave', 'permission', 'mission', 'correction', 'certificate', 'advance', 'early_payment', 'complaint', 'deduction_appeal']),
     new OA\Property(property: 'type_label', type: 'string', example: 'إجازة'),
+    new OA\Property(property: 'category', type: 'string', enum: ['attendance_leaves', 'financial', 'complaints', 'documents']),
+    new OA\Property(property: 'category_label', type: 'string', example: 'حضور وإجازات'),
     new OA\Property(property: 'title', type: 'string', example: 'إجازة سنوية'),
     new OA\Property(property: 'summary', type: 'string', example: '3 يوم · 12 أكتوبر 2026 – 14 أكتوبر 2026'),
     new OA\Property(property: 'status', type: 'string', enum: ['pending', 'approved', 'rejected', 'completed', 'cancelled']),
@@ -15,6 +17,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'current_step', type: 'string', enum: ['manager', 'hr', 'finance'], nullable: true),
     new OA\Property(property: 'current_step_label', type: 'string', example: 'بانتظار المدير المباشر', nullable: true),
     new OA\Property(property: 'is_confidential', type: 'boolean'),
+    new OA\Property(property: 'is_seen', description: 'HR opened the request in the dashboard', type: 'boolean'),
     new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
 ], type: 'object')]
 #[OA\Schema(schema: 'RequestDetail', allOf: [

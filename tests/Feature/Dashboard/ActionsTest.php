@@ -4,6 +4,7 @@ use App\Enums\PayrollStatus;
 use App\Enums\RequestStatus;
 use App\Enums\RequestType;
 use App\Filament\Resources\AttendanceRecordResource\Pages\ManageAttendanceRecords;
+use App\Filament\Resources\EmployeeRequestResource\Pages\ListEmployeeRequests;
 use App\Filament\Resources\EmployeeRequestResource\Pages\ViewEmployeeRequest;
 use App\Filament\Resources\EmployeeResource\Pages\EditEmployee;
 use App\Filament\Resources\EmployeeResource\RelationManagers;
@@ -47,6 +48,29 @@ function submittedComplaint(?Employee $employee = null): EmployeeRequest
 }
 
 describe('requests', function () {
+    it('counts a request as read once it is opened', function () {
+        $request = submittedComplaint();
+        $user = dashboardUser(User::RoleHr);
+        $this->actingAs($user);
+
+        expect($request->category->value)->toBe('complaints')->and($request->read_at)->toBeNull();
+
+        Livewire::test(ListEmployeeRequests::class)
+            ->assertCanSeeTableRecords([$request]);
+
+        Livewire::test(ViewEmployeeRequest::class, ['record' => $request->getRouteKey()]);
+
+        expect($request->fresh()->read_at)->not->toBeNull()
+            ->and($request->fresh()->read_by)->toBe($user->id);
+
+        Livewire::test(ListEmployeeRequests::class)
+            ->assertCanNotSeeTableRecords([$request])
+            ->set('activeTab', 'complaints')
+            ->assertCanSeeTableRecords([$request])
+            ->set('activeTab', 'financial')
+            ->assertCanNotSeeTableRecords([$request]);
+    });
+
     it('lets HR approve a request and notifies the employee', function () {
         $request = submittedComplaint();
         $this->actingAs(dashboardUser(User::RoleHr));

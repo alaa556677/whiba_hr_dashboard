@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RequestCategory;
 use App\Enums\RequestStatus;
 use App\Enums\RequestStepName;
 use App\Enums\RequestType;
@@ -23,8 +24,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * "requests" table so the app and the dashboard inbox read one place.
  */
 #[Fillable([
-    'employee_id', 'type', 'status', 'title', 'summary', 'payload', 'attachments', 'is_confidential',
-    'current_step', 'decided_by', 'decided_at', 'decision_note', 'result_file',
+    'employee_id', 'type', 'category', 'status', 'title', 'summary', 'payload', 'attachments', 'is_confidential',
+    'current_step', 'decided_by', 'decided_at', 'decision_note', 'result_file', 'read_at', 'read_by',
 ])]
 #[ScopedBy([CompanyScope::class])]
 class EmployeeRequest extends Model
@@ -33,16 +34,27 @@ class EmployeeRequest extends Model
 
     protected $table = 'requests';
 
+    protected static function booted(): void
+    {
+        static::saving(function (EmployeeRequest $request): void {
+            if ($request->type instanceof RequestType) {
+                $request->category = $request->type->category();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'type' => RequestType::class,
+            'category' => RequestCategory::class,
             'status' => RequestStatus::class,
             'payload' => 'array',
             'attachments' => 'array',
             'is_confidential' => 'boolean',
             'current_step' => RequestStepName::class,
             'decided_at' => 'datetime',
+            'read_at' => 'datetime',
         ];
     }
 
@@ -92,6 +104,42 @@ class EmployeeRequest extends Model
     public function scopeOfType(Builder $query, RequestType $type): void
     {
         $query->where('type', $type);
+    }
+
+    /**
+     * @param  Builder<EmployeeRequest>  $query
+     */
+    public function scopeUnread(Builder $query): void
+    {
+        $query->whereNull('read_at');
+    }
+
+    /**
+     * @param  Builder<EmployeeRequest>  $query
+     */
+    public function scopeOfCategory(Builder $query, RequestCategory $category): void
+    {
+        $query->where('category', $category);
+    }
+
+    /**
+     * Counts the request as read the first time someone opens it in the dashboard.
+     */
+    public function markAsRead(?User $user): void
+    {
+        if ($this->read_at !== null) {
+            return;
+        }
+
+        $this->forceFill(['read_at' => now(), 'read_by' => $user?->id])->saveQuietly();
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reader(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'read_by');
     }
 
     public function currentStepRecord(): ?RequestStep
