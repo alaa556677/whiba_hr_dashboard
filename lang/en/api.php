@@ -67,6 +67,7 @@ return [
     'late_allowance_left' => 'You have :minutes minutes of late allowance left',
     'no_checkout_on' => 'No check-out on :date',
     'not_deducted' => 'Not deducted from your balance',
+    'unpaid_holiday' => 'Unpaid holiday: deducted from your salary',
     'approved_by' => 'Approved by :name · :date',
     'policy_version' => 'Version :version · Last updated :date',
 ];

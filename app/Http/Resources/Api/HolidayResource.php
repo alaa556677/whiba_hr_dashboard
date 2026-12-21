@@ -22,7 +22,11 @@ class HolidayResource extends JsonResource
             'name' => $this->name,
             'date' => Format::date($this->date),
             'day_name' => Format::dayName($this->date),
-            'note' => $this->translated('description') ?: __('api.not_deducted'),
+            'end_date' => $this->end_date ? Format::date($this->end_date) : null,
+            'end_day_name' => $this->end_date ? Format::dayName($this->end_date) : null,
+            'days' => $this->daysCount(),
+            'is_paid' => $this->is_paid,
+            'note' => $this->translated('description') ?: __($this->is_paid ? 'api.not_deducted' : 'api.unpaid_holiday'),
         ];
     }
 }

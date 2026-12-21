@@ -104,7 +104,7 @@ class RequestController extends Controller
                 new OA\Schema(ref: '#/components/schemas/EarlyPaymentPayload'),
                 new OA\Schema(ref: '#/components/schemas/ComplaintPayload'),
                 new OA\Schema(ref: '#/components/schemas/DeductionAppealPayload'),
-            ], example: ['type' => 'leave', 'leave_type' => 'annual', 'from_date' => '2026-12-20', 'to_date' => '2026-12-22', 'half_day' => false, 'notes' => 'سفر عائلي']),
+            ], example: ['type' => 'leave', 'leave_type' => 'annual', 'from_date' => '2026-12-20', 'to_date' => '2026-12-22', 'notes' => 'سفر عائلي']),
             new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(oneOf: [
                 new OA\Schema(ref: '#/components/schemas/LeavePayload'),
                 new OA\Schema(ref: '#/components/schemas/ComplaintPayload'),
@@ -189,7 +189,6 @@ class RequestController extends Controller
                     new OA\Property(property: 'is_paid', type: 'boolean'),
                     new OA\Property(property: 'requires_attachment', type: 'boolean'),
                     new OA\Property(property: 'min_notice_days', type: 'integer'),
-                    new OA\Property(property: 'allows_half_day', type: 'boolean'),
                 ], type: 'object')),
                 new OA\Property(property: 'permissions', properties: [
                     new OA\Property(property: 'used', type: 'integer', example: 1),
@@ -242,7 +241,6 @@ class RequestController extends Controller
                 'is_paid' => $leaveType->is_paid,
                 'requires_attachment' => $leaveType->requires_attachment,
                 'min_notice_days' => $leaveType->code === LeaveType::Annual ? max($leaveType->min_notice_days, Settings::int('annual_leave_notice_days')) : $leaveType->min_notice_days,
-                'allows_half_day' => $leaveType->allows_half_day,
             ])->all();
 
             $data['colleagues'] = Employee::query()->active()

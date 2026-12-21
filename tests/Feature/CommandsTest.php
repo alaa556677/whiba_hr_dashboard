@@ -12,6 +12,7 @@ use App\Models\LeaveType;
 use App\Models\PayrollPeriod;
 use App\Models\PenaltyRule;
 use App\Models\PublicHoliday;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -70,6 +71,22 @@ describe('attendance:close-day', function () {
             ->toBe([AttendanceStatus::Weekend, AttendanceStatus::Holiday])
             ->and(Deduction::query()->count())->toBe(0);
     });
+
+    it('deducts one day for an unpaid holiday on a work day only, once', function () {
+        $employee = Employee::factory()->withShift()->create(['basic_salary' => 9000]);
+        PublicHoliday::factory()->create(['date' => '2026-11-27', 'end_date' => '2026-11-30', 'is_paid' => false]);
+
+        foreach (['2026-11-27', '2026-11-30', '2026-11-30'] as $date) {
+            $this->artisan('attendance:close-day', ['date' => $date])->assertSuccessful();
+        }
+
+        $deduction = Deduction::query()->sole();
+
+        expect($deduction->employee_id)->toBe($employee->id)
+            ->and($deduction->date->toDateString())->toBe('2026-11-30')
+            ->and((float) $deduction->days)->toBe(1.0)
+            ->and((float) $deduction->amount)->toBeGreaterThan(0.0);
+    });
 });
 
 describe('documents:expiry-alerts', function () {
@@ -98,6 +115,14 @@ describe('holidays:upcoming-alerts', function () {
 });
 
 describe('leaves:yearly-reset', function () {
+    it('leaves alone a year HR already renewed from the dashboard', function () {
+        Settings::set(['leave_year' => 2026]);
+
+        $this->artisan('leaves:yearly-reset')
+            ->expectsOutputToContain('already open')
+            ->assertSuccessful();
+    });
+
     it('creates the new year balances with a capped carry-over', function () {
         $employee = Employee::factory()->create();
         $annual = LeaveType::query()->where('code', LeaveType::Annual)->sole();

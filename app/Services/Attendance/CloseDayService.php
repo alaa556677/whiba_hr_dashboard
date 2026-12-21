@@ -3,9 +3,11 @@
 namespace App\Services\Attendance;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\DeductionCategory;
 use App\Enums\NotificationCategory;
 use App\Enums\RequestType;
 use App\Models\AttendanceRecord;
+use App\Models\Deduction;
 use App\Models\Employee;
 use App\Models\LeaveBalance;
 use App\Models\PenaltyRule;
@@ -32,13 +34,14 @@ class CloseDayService
     public function close(CarbonImmutable $date): array
     {
         $stats = ['closed' => 0, 'absent' => 0, 'missing_checkout' => 0, 'penalties' => 0];
-        $isHoliday = PublicHoliday::isHoliday($date->toDateString());
+        $holiday = PublicHoliday::covering($date->toDateString());
+        $isHoliday = $holiday !== null;
 
         Employee::query()
             ->active()
             ->with('shift')
             ->where(fn ($query) => $query->whereNull('hire_date')->orWhereDate('hire_date', '<=', $date->toDateString()))
-            ->each(function (Employee $employee) use ($date, $isHoliday, &$stats): void {
+            ->each(function (Employee $employee) use ($date, $holiday, $isHoliday, &$stats): void {
                 $record = AttendanceRecord::query()
                     ->where('employee_id', $employee->id)
                     ->whereDate('date', $date->toDateString())
@@ -58,10 +61,43 @@ class CloseDayService
                 $this->closeRecord($employee, $record, $date, $isHoliday, $stats);
                 $record->closed_at = now();
                 $record->save();
+
+                if ($holiday !== null && ! $holiday->is_paid && $record->status === AttendanceStatus::Holiday && $this->isWorkDay($employee, $date)) {
+                    $this->deductUnpaidHoliday($employee, $holiday, $date);
+                }
                 $stats['closed']++;
             });
 
         return $stats;
+    }
+
+    private function isWorkDay(Employee $employee, CarbonImmutable $date): bool
+    {
+        return $employee->shift
+            ? $employee->shift->isWorkDay($date->dayOfWeek)
+            : in_array($date->dayOfWeek, Settings::workDays(), true);
+    }
+
+    /**
+     * An unpaid public holiday costs the employee one day of salary, like an unpaid leave day.
+     */
+    private function deductUnpaidHoliday(Employee $employee, PublicHoliday $holiday, CarbonImmutable $date): void
+    {
+        Deduction::query()->create([
+            'employee_id' => $employee->id,
+            'month' => $date->startOfMonth()->toDateString(),
+            'date' => $date->toDateString(),
+            'category' => DeductionCategory::UnpaidLeave,
+            'days' => 1,
+            'amount' => round($this->penalties->dailyRate($employee), 2),
+            'title_ar' => 'عطلة غير مدفوعة: '.$holiday->name_ar,
+            'title_en' => 'Unpaid holiday: '.$holiday->name_en,
+            'description_ar' => '1 يوم',
+            'description_en' => '1 day',
+            'source_type' => $holiday->getMorphClass(),
+            'source_id' => $holiday->id,
+            'is_appealable' => false,
+        ]);
     }
 
     /**
@@ -69,9 +105,7 @@ class CloseDayService
      */
     private function closeRecord(Employee $employee, AttendanceRecord $record, CarbonImmutable $date, bool $isHoliday, array &$stats): void
     {
-        $isWorkDay = $employee->shift
-            ? $employee->shift->isWorkDay($date->dayOfWeek)
-            : in_array($date->dayOfWeek, Settings::workDays(), true);
+        $isWorkDay = $this->isWorkDay($employee, $date);
 
         if ($record->status === AttendanceStatus::OnLeave && $record->leave_type_id !== null) {
             $this->moveBookedLeaveToUsed($employee, $record->leave_type_id, $date);

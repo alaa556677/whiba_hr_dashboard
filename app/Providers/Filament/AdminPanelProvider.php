@@ -6,6 +6,8 @@ use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\EmployeeRequestResource\Pages\ListEmployeeRequests;
 use App\Filament\Resources\EmployeeResource\Pages\ListEmployees;
+use App\Filament\Resources\LeaveTypeResource\Pages\ManageLeaveTypes;
+use App\Filament\Resources\PublicHolidayResource\Pages\ManagePublicHolidays;
 use App\Filament\Support\OliveAvatarProvider;
 use App\Http\Middleware\SetDashboardLocale;
 use App\Support\Settings;
@@ -99,6 +101,11 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(TablesRenderHook::TOOLBAR_START, fn (): View => view('filament.table-total'))
             // On wide screens the list tabs (All / Active / …) sit in the title row; theme.css hides the copy under it.
             ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE, fn (): View => view('filament.header-tabs'), scopes: [ListEmployees::class, ListEmployeeRequests::class])
+            ->renderHook(
+                PanelsRenderHook::PAGE_START,
+                fn (array $scopes): View => view('filament.leave-settings-tabs', ['onHolidays' => in_array(ManagePublicHolidays::class, $scopes, true)]),
+                scopes: [ManageLeaveTypes::class, ManagePublicHolidays::class],
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

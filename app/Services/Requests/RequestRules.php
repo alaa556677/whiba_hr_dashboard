@@ -52,7 +52,6 @@ class RequestRules
         $leaveType = LeaveType::query()->active()->where('code', $payload['leave_type'])->firstOrFail();
         $from = CarbonImmutable::parse($payload['from_date']);
         $to = CarbonImmutable::parse($payload['to_date']);
-        $halfDay = (bool) ($payload['half_day'] ?? false) && $leaveType->allows_half_day && $from->isSameDay($to);
         $today = CarbonImmutable::now(Settings::timezone())->startOfDay();
 
         if ($leaveType->requires_attachment && ! $hasAttachment) {
@@ -67,7 +66,7 @@ class RequestRules
             throw new ApiException('notice_too_short', 422, ['days' => $noticeDays]);
         }
 
-        $days = $this->leaves->countDays($employee, $from, $to, $halfDay);
+        $days = $this->leaves->countDays($employee, $from, $to);
 
         if ($days <= 0) {
             throw new ApiException('no_working_days');
@@ -95,7 +94,6 @@ class RequestRules
         }
 
         return array_merge($payload, [
-            'half_day' => $halfDay,
             'days' => $days,
             'leave_type_name_ar' => $leaveType->name_ar,
             'leave_type_name_en' => $leaveType->name_en,

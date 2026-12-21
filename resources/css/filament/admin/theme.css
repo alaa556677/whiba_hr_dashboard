@@ -149,14 +149,6 @@
 }
 .whiba-lang-switch a.is-active { background: var(--whiba-primary-soft); color: var(--whiba-primary); border-color: transparent; }
 
-/* Leave calendar */
-.whiba-calendar { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .75rem; }
-.whiba-calendar th, .whiba-calendar td { border-bottom: 1px solid var(--whiba-divider); padding: .35rem .25rem; text-align: center; white-space: nowrap; }
-.whiba-calendar td.name { text-align: start; font-weight: 600; position: sticky; inset-inline-start: 0; background: var(--whiba-card-bg); }
-.whiba-calendar td.weekend { background: var(--whiba-app-bg); }
-.whiba-calendar span.leave { display: inline-block; width: 1.5rem; border-radius: 9999px; background: var(--whiba-primary-soft); color: var(--whiba-primary); font-weight: 700; }
-.whiba-calendar span.holiday { display: inline-block; width: 1.5rem; border-radius: 9999px; background: var(--whiba-warning-soft); color: var(--whiba-warning-text); }
-
 /* Badges in custom pages */
 .whiba-badge { display: inline-block; border-radius: 9999px; padding: .125rem .625rem; font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .whiba-badge-success { background: var(--whiba-primary-soft); color: var(--whiba-primary); }
@@ -186,7 +178,7 @@
 .whiba-list { list-style: none; margin: 0; padding: 0; }
 .whiba-list li { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--whiba-divider); font-size: .875rem; }
 .whiba-list li:last-child { border-bottom: 0; }
-.dark .whiba-card, .dark .whiba-stat, .dark .whiba-calendar td.name { background: rgb(24 24 27); border-color: rgba(255, 255, 255, .1); }
+.dark .whiba-card, .dark .whiba-stat { background: rgb(24 24 27); border-color: rgba(255, 255, 255, .1); }
 .dark .whiba-stat .value { color: #fff; }
 
 /* Login page: white */
@@ -801,4 +793,66 @@ html:has(.fi-sidebar) {
 .fi-resource-employees .fi-ta-table .fi-ta-cell .px-3,
 .fi-resource-employees .fi-ta-table .fi-ta-header-cell {
     padding-inline: .625rem;
+}
+
+/*
+ * Pages switched by tabs at the very top (leave types / public holidays): the tabs stay put while a loader
+ * of fixed height holds the place of the page below them, which then fades in.
+ */
+.whiba-page-tabs {
+    padding-top: 2rem;
+}
+
+.whiba-page-loader {
+    display: none;
+}
+
+.fi-page.whiba-page-loading > section {
+    display: none;
+}
+
+.fi-page.whiba-page-loading > .whiba-page-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    height: 18rem;
+    margin-top: 2rem;
+    background-color: var(--whiba-card-bg);
+    border: 1px solid var(--whiba-border);
+    border-radius: 24px;
+    color: var(--whiba-text-secondary);
+    font-size: 0.875rem;
+}
+
+.fi-page.whiba-page-ready > section {
+    animation: whiba-page-fade-in 0.3s ease;
+}
+
+@keyframes whiba-page-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Small grey hint text (leave year hint under the leave types title and in its form). */
+.fi-header-subheading:has(> .whiba-hint) {
+    max-width: none;
+}
+
+.whiba-hint {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--whiba-text-secondary);
+}
+
+/* Switches stacked one under the other in a light box (leave type form). */
+.whiba-toggle-stack {
+    row-gap: 1rem !important;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--whiba-border);
+    border-radius: 16px;
+    background-color: var(--whiba-app-bg);
 }

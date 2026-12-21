@@ -67,6 +67,7 @@ return [
     'late_allowance_left' => 'متبقٍ لك :minutes دقيقة من سماحية التأخير',
     'no_checkout_on' => 'لا يوجد تسجيل انصراف يوم :date',
     'not_deducted' => 'لا تُخصم من رصيدك',
+    'unpaid_holiday' => 'عطلة غير مدفوعة: تُخصم من راتبك',
     'approved_by' => 'اعتمدها :name · :date',
     'policy_version' => 'الإصدار :version · آخر تحديث :date',
 ];

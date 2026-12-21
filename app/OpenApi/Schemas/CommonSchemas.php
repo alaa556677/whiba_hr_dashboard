@@ -115,8 +115,12 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'Holiday', properties: [
     new OA\Property(property: 'id', type: 'integer'),
     new OA\Property(property: 'name', type: 'string', example: 'عيد الميلاد المجيد'),
-    new OA\Property(property: 'date', type: 'string', format: 'date', example: '2027-01-07'),
+    new OA\Property(property: 'date', description: 'First day of the holiday', type: 'string', format: 'date', example: '2027-01-07'),
     new OA\Property(property: 'day_name', type: 'string', example: 'الخميس'),
+    new OA\Property(property: 'end_date', description: 'Last day, null for a one-day holiday', type: 'string', format: 'date', example: null, nullable: true),
+    new OA\Property(property: 'end_day_name', type: 'string', example: null, nullable: true),
+    new OA\Property(property: 'days', type: 'integer', example: 1),
+    new OA\Property(property: 'is_paid', description: 'An unpaid holiday is deducted from the salary', type: 'boolean', example: true),
     new OA\Property(property: 'note', type: 'string', example: 'لا تُخصم من رصيدك'),
 ], type: 'object')]
 class CommonSchemas {}

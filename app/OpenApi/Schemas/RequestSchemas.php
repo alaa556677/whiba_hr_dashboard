@@ -48,7 +48,6 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'leave_type', type: 'string', enum: ['annual', 'casual', 'sick', 'unpaid']),
     new OA\Property(property: 'from_date', type: 'string', format: 'date', example: '2026-12-20'),
     new OA\Property(property: 'to_date', type: 'string', format: 'date', example: '2026-12-22'),
-    new OA\Property(property: 'half_day', type: 'boolean', example: false),
     new OA\Property(property: 'substitute_employee_id', type: 'integer', nullable: true),
     new OA\Property(property: 'notes', type: 'string', nullable: true),
     new OA\Property(property: 'attachment', description: 'Medical report (sick leave), multipart', type: 'string', format: 'binary'),

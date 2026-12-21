@@ -17,6 +17,7 @@ use App\Models\PublicHoliday;
 use App\Models\User;
 use App\Services\Leaves\LeaveService;
 use App\Services\Requests\RequestService;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 
 beforeEach(function () {
@@ -34,6 +35,49 @@ describe('LeaveService', function () {
         // Sunday 6 – Saturday 12 December: five work days, one holiday.
         expect(app(LeaveService::class)->countDays($this->employee, CarbonImmutable::parse('2026-12-06'), CarbonImmutable::parse('2026-12-12')))->toBe(4.0)
             ->and(app(LeaveService::class)->countDays($this->employee, CarbonImmutable::parse('2026-12-06'), CarbonImmutable::parse('2026-12-06'), halfDay: true))->toBe(0.5);
+    });
+
+    it('skips every day of a holiday that lasts several days', function () {
+        PublicHoliday::factory()->create(['date' => '2026-12-07', 'end_date' => '2026-12-09']);
+
+        // Sunday 6 – Saturday 12 December: five work days, three of them holiday.
+        expect(app(LeaveService::class)->countDays($this->employee, CarbonImmutable::parse('2026-12-06'), CarbonImmutable::parse('2026-12-12')))->toBe(2.0)
+            ->and(PublicHoliday::isHoliday('2026-12-08'))->toBeTrue()
+            ->and(PublicHoliday::isHoliday('2026-12-10'))->toBeFalse();
+    });
+
+    it('gives an employee hired during the year only the part of the yearly days left', function () {
+        $annual = LeaveType::query()->where('code', LeaveType::Annual)->sole();
+        $leaves = app(LeaveService::class);
+
+        // Hired on 2 July 2026: 183 of 365 days left, 21 × 183 / 365 = 10.5.
+        $midYear = Employee::factory()->create(['hire_date' => '2026-07-02']);
+
+        expect($leaves->balance($midYear, $annual, 2026)->total_days)->toEqual(10.5)
+            ->and($leaves->entitledDays($midYear, $annual, 2027))->toEqual(21.0)
+            ->and($leaves->entitledDays($midYear, $annual, 2025))->toEqual(0.0)
+            ->and($leaves->entitledDays(Employee::factory()->create(['hire_date' => null]), $annual, 2026))->toEqual(21.0);
+    });
+
+    it('opens the next leave year once, with the carry-over', function () {
+        $annual = LeaveType::query()->where('code', LeaveType::Annual)->sole();
+        $leaves = app(LeaveService::class);
+        $leaves->balance($this->employee, $annual, 2026)->update(['used_days' => 15]);
+
+        expect($leaves->currentLeaveYear())->toBe(2026)
+            ->and($leaves->canRenewLeaveYear())->toBeFalse();
+        expect(fn () => $leaves->renewLeaveYear())->toThrow(DomainException::class);
+
+        Settings::set(['leave_year' => 2026]);
+        $this->travelTo(CarbonImmutable::parse('2027-01-03 09:00:00', 'Africa/Cairo'));
+        $result = $leaves->renewLeaveYear(maxCarryOverDays: 4);
+
+        expect($result['year'])->toBe(2027)
+            ->and($leaves->currentLeaveYear())->toBe(2027)
+            ->and($leaves->balance($this->employee, $annual, 2027))
+            ->total_days->toEqual(21)
+            ->carried_over_days->toEqual(4)
+            ->and($leaves->canRenewLeaveYear())->toBeFalse();
     });
 
     it('creates a missing balance from the yearly days', function () {

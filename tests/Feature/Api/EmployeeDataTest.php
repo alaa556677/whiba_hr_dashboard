@@ -120,6 +120,17 @@ describe('leaves', function () {
             ->assertOk()
             ->assertJsonCount(2, 'data');
     });
+
+    it('lists a holiday of several days until its last day, with its end date', function () {
+        PublicHoliday::query()->delete();
+        PublicHoliday::factory()->create(['date' => '2026-11-30', 'end_date' => '2026-12-03']);
+
+        $this->getJson('/api/v1/holidays/upcoming')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.end_date', '2026-12-03')
+            ->assertJsonPath('data.0.days', 4);
+    });
 });
 
 describe('salary', function () {

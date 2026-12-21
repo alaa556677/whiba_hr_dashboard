@@ -33,12 +33,72 @@ class LeaveService
         return LeaveBalance::query()->firstOrCreate(
             ['employee_id' => $employee->id, 'leave_type_id' => $leaveType->id, 'year' => $year],
             [
-                'total_days' => $this->yearlyDays($leaveType),
+                'total_days' => $this->entitledDays($employee, $leaveType, $year),
                 'used_days' => 0,
                 'booked_days' => 0,
                 'expires_at' => CarbonImmutable::create($year, 12, 31)->toDateString(),
             ],
         );
+    }
+
+    /**
+     * The days of a leave type an employee is entitled to in a year (1 January – 31 December):
+     * the full yearly days, or the part of them left from the hire date when hired during that year,
+     * rounded to the nearest half day.
+     */
+    public function entitledDays(Employee $employee, LeaveType $leaveType, int $year): float
+    {
+        $yearlyDays = $this->yearlyDays($leaveType);
+        $hireDate = $employee->hire_date ? CarbonImmutable::parse($employee->hire_date->toDateString()) : null;
+        $yearStart = CarbonImmutable::create($year, 1, 1);
+        $yearEnd = CarbonImmutable::create($year, 12, 31);
+
+        if ($hireDate === null || $hireDate->lessThanOrEqualTo($yearStart)) {
+            return $yearlyDays;
+        }
+
+        if ($hireDate->greaterThan($yearEnd)) {
+            return 0.0;
+        }
+
+        $remainingShare = ($hireDate->diffInDays($yearEnd) + 1) / ($yearStart->diffInDays($yearEnd) + 1);
+
+        return round($yearlyDays * $remainingShare * 2) / 2;
+    }
+
+    /**
+     * The leave year last opened (by "Renew yearly leaves" or the 1 January reset); the calendar year before any.
+     */
+    public function currentLeaveYear(): int
+    {
+        return (int) Settings::get('leave_year', 0) ?: (int) CarbonImmutable::now(Settings::timezone())->year;
+    }
+
+    /**
+     * The next leave year can only be opened once it has started (1 January).
+     */
+    public function canRenewLeaveYear(): bool
+    {
+        return (int) CarbonImmutable::now(Settings::timezone())->year > $this->currentLeaveYear();
+    }
+
+    /**
+     * Opens the next leave year: new balances for every active employee, with an optional carry-over of annual leave.
+     *
+     * @return array{year: int, balances: int}
+     *
+     * @throws \DomainException while the current leave year has not ended
+     */
+    public function renewLeaveYear(float $maxCarryOverDays = 0): array
+    {
+        if (! $this->canRenewLeaveYear()) {
+            throw new \DomainException('The current leave year has not ended yet.');
+        }
+
+        $year = $this->currentLeaveYear() + 1;
+        $balances = $this->yearlyReset($year, $maxCarryOverDays);
+
+        return ['year' => $year, 'balances' => $balances];
     }
 
     public function yearlyDays(LeaveType $leaveType): float
@@ -72,12 +132,7 @@ class LeaveService
     {
         $workDays = $employee->shift?->workDays() ?? Settings::workDays();
 
-        $holidays = PublicHoliday::query()
-            ->whereDate('date', '>=', $from->toDateString())
-            ->whereDate('date', '<=', $to->toDateString())
-            ->pluck('date')
-            ->map(fn ($date): string => $date->toDateString())
-            ->all();
+        $holidays = PublicHoliday::datesBetween($from, $to);
 
         return collect(CarbonPeriod::create($from, $to))
             ->map(fn ($date): CarbonImmutable => CarbonImmutable::instance($date))
@@ -145,7 +200,7 @@ class LeaveService
             }
         }
 
-        if ($leaveType->deducts_from_salary) {
+        if (! $leaveType->is_paid) {
             $this->addUnpaidLeaveDeductions($request, $employee, $from, $to, $halfDay);
         }
     }
@@ -202,7 +257,7 @@ class LeaveService
                 LeaveBalance::query()->updateOrCreate(
                     ['employee_id' => $employee->id, 'leave_type_id' => $leaveType->id, 'year' => $year],
                     [
-                        'total_days' => $this->yearlyDays($leaveType),
+                        'total_days' => $this->entitledDays($employee, $leaveType, $year),
                         'carried_over_days' => $carry,
                         'expires_at' => CarbonImmutable::create($year, 12, 31)->toDateString(),
                     ],
@@ -210,6 +265,10 @@ class LeaveService
                 $count++;
             }
         });
+
+        if ($year > (int) Settings::get('leave_year', 0)) {
+            Settings::set(['leave_year' => $year]);
+        }
 
         return $count;
     }

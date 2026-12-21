@@ -128,7 +128,7 @@ class LeaveController extends Controller
     public function holidays(Request $request): JsonResponse
     {
         $holidays = PublicHoliday::query()
-            ->whereDate('date', '>=', CarbonImmutable::now(Settings::timezone())->toDateString())
+            ->notEndedBy(CarbonImmutable::now(Settings::timezone()))
             ->orderBy('date')
             ->limit(20)
             ->get();

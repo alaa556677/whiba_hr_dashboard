@@ -255,6 +255,7 @@
     "Leave balance": "رصيد إجازة",
     "Leave balances": "أرصدة الإجازات",
     "Leave calendar": "تقويم الإجازات",
+    "Leave empty for a one-day holiday": "اتركه فارغًا لو العطلة يوم واحد",
     "Leave empty to generate one.": "اتركه فارغًا لإنشاء كلمة مرور تلقائيًا.",
     "Leave empty to keep the current password.": "اتركه فارغًا للإبقاء على كلمة المرور الحالية.",
     "Leave empty to keep the current password. Changing it logs the employee out of every device.": "اتركها فارغة للإبقاء على كلمة المرور الحالية. تغييرها يسجّل خروج الموظف من كل الأجهزة.",
@@ -590,5 +591,19 @@
     "Company admin account": "حساب إدارة الشركة",
     "The company admin signs in to the dashboard with this username and password, and sees and manages only this company's employees.": "يسجّل مدير الشركة الدخول إلى لوحة التحكم باسم المستخدم وكلمة المرور هذين، ولا يرى ولا يدير إلا موظفي هذه الشركة.",
     "Company Admin": "مدير شركة",
-    "A user tied to a company sees and manages only that company's employees.": "المستخدم المرتبط بشركة لا يرى ولا يدير إلا موظفي هذه الشركة."
+    "A user tied to a company sees and manages only that company's employees.": "المستخدم المرتبط بشركة لا يرى ولا يدير إلا موظفي هذه الشركة.",
+    "The yearly days are counted for :year, from 1 January :year to 31 December :year. An employee hired during the year gets only the part left from the hire date.": "الأيام السنوية محسوبة لسنة :year، من 1 يناير :year إلى 31 ديسمبر :year. الموظف المعيَّن خلال السنة ياخد جزء منها بس حسب تاريخ تعيينه.",
+    "Renew yearly leaves": "تجديد الإجازات السنوية",
+    "Renew yearly leaves for :year": "تجديد الإجازات السنوية لسنة :year",
+    "Every active employee gets the balances of :year (1 January – 31 December :year). Employees hired during :year get only the part left from their hire date.": "كل موظف نشط هياخد رصيد سنة :year (من 1 يناير لـ 31 ديسمبر :year). الموظف اللي هيتعيّن خلال :year هياخد جزء من الرصيد بس حسب تاريخ تعيينه.",
+    "Renew": "تجديد",
+    "Annual leave days carried over (at most)": "أقصى أيام إجازة سنوية تترحّل",
+    "Unused annual leave days moved to the new year, up to this number. 0 carries nothing over.": "أيام الإجازة السنوية اللي ما اتاخدتش بتترحّل للسنة الجديدة لحد الرقم ده. 0 يعني مفيش ترحيل.",
+    "Yearly leaves renewed for :year": "تم تجديد الإجازات السنوية لسنة :year",
+    ":count balances created or updated.": "تم إنشاء أو تحديث :count رصيد.",
+    "You are still in :year": "لسه إحنا في سنة :year",
+    "The yearly leaves of :next can be renewed from 1 January :next.": "تقدر تجدد الإجازات السنوية لسنة :next من أول 1 يناير :next.",
+    "0 means no yearly balance": "0 يعني ملوش رصيد سنوي",
+    "An unpaid leave is deducted from the salary": "الإجازة غير المدفوعة بتتخصم من الراتب",
+    "An unpaid holiday is deducted from the salary": "العطلة غير المدفوعة بتتخصم من الراتب"
 }

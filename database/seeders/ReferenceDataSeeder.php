@@ -29,22 +29,20 @@ class ReferenceDataSeeder extends Seeder
     private function leaveTypes(): void
     {
         $types = [
-            [LeaveType::Annual, 'سنوية', 'Annual', 21, true, false, false, 3, true, true],
-            [LeaveType::Casual, 'عارضة', 'Casual', 7, true, false, false, 0, true, true],
-            [LeaveType::Sick, 'مرضية', 'Sick', 15, true, false, true, 0, false, true],
-            [LeaveType::Unpaid, 'بدون أجر', 'Unpaid', 0, false, true, false, 0, false, false],
+            [LeaveType::Annual, 'سنوية', 'Annual', 21, true, false, 3, true],
+            [LeaveType::Casual, 'عارضة', 'Casual', 7, true, false, 0, true],
+            [LeaveType::Sick, 'مرضية', 'Sick', 15, true, true, 0, true],
+            [LeaveType::Unpaid, 'بدون أجر', 'Unpaid', 0, false, false, 0, false],
         ];
 
-        foreach ($types as [$code, $ar, $en, $days, $paid, $deducts, $attachment, $notice, $halfDay, $hasBalance]) {
+        foreach ($types as [$code, $ar, $en, $days, $paid, $attachment, $notice, $hasBalance]) {
             LeaveType::query()->updateOrCreate(['code' => $code], [
                 'name_ar' => $ar,
                 'name_en' => $en,
                 'yearly_days' => $days,
                 'is_paid' => $paid,
-                'deducts_from_salary' => $deducts,
                 'requires_attachment' => $attachment,
                 'min_notice_days' => $notice,
-                'allows_half_day' => $halfDay,
                 'has_balance' => $hasBalance,
                 'is_active' => true,
             ]);
