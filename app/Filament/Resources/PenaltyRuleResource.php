@@ -39,7 +39,8 @@ class PenaltyRuleResource extends BaseResource
 
         return $form->schema([
             TextInput::make('code')->label(__('Code'))->required()->alphaDash()->maxLength(50)->unique(ignoreRecord: true)->disabled($isSystem),
-            TextInput::make('repeat_window_months')->label(__('Repeat window (months)'))->numeric()->minValue(1)->maxValue(24)->default(6)->required(),
+            TextInput::make('repeat_window_months')->label(__('Repeat window (months)'))->numeric()->minValue(1)->maxValue(24)->default(6)->required()
+                ->helperText(__('Repetitions are counted within this period; if the employee does not repeat the violation during it, counting starts over.')),
             TextInput::make('violation_ar')->label(__('Violation (Arabic)'))->required()->maxLength(150),
             TextInput::make('violation_en')->label(__('Violation (English)'))->required()->maxLength(150),
             Select::make('first_action')->label(__('First time'))->options(PenaltyAction::options())->required(),

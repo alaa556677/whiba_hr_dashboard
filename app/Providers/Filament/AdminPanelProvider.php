@@ -98,6 +98,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.language-switch'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.form-helpers'))
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn (): View => view('filament.sidebar-scroll'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.content-scrollbar'))
             ->renderHook(TablesRenderHook::TOOLBAR_START, fn (): View => view('filament.table-total'))
             // On wide screens the list tabs (All / Active / …) sit in the title row; theme.css hides the copy under it.
             ->renderHook(PanelsRenderHook::PAGE_HEADER_ACTIONS_BEFORE, fn (): View => view('filament.header-tabs'), scopes: [ListEmployees::class, ListEmployeeRequests::class])

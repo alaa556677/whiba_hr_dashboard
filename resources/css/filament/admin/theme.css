@@ -587,14 +587,69 @@
     }
 }
 
-/*
- * The page always keeps room for its scrollbar, so the sidebar does not move sideways between a long
- * page (with a scrollbar) and a short one (without). That strip and the scrollbar take the sidebar's olive.
- */
+/* The strip behind the page takes the sidebar's olive. */
 html:has(.fi-sidebar) {
-    scrollbar-gutter: stable;
     background-color: var(--whiba-logo-olive-deep);
-    scrollbar-color: rgba(217, 198, 138, .55) var(--whiba-logo-olive-deep);
+    overscroll-behavior: none;
+}
+
+/*
+ * Fixed frame: the window itself never scrolls, so the sidebar and the top bar stay in place.
+ * Only the page content (the main column under the top bar) scrolls.
+ */
+.fi-body:has(.fi-sidebar) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.fi-body .fi-layout {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.fi-body .fi-main-ctn {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    /* The native scrollbar is hidden; content-scrollbar.blade.php draws a thin one over the content instead, so it takes no room. */
+    scrollbar-width: none;
+}
+
+.fi-body .fi-main-ctn::-webkit-scrollbar {
+    display: none;
+}
+
+/* The thin scrollbar that floats over the edge of the content: shown only on pages long enough to scroll. */
+.whiba-content-scrollbar {
+    position: fixed;
+    z-index: 25;
+    width: 6px;
+    border-radius: 9999px;
+    background-color: rgba(67, 86, 41, .45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, width 150ms ease, background-color 150ms ease;
+}
+
+.whiba-content-scrollbar.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.whiba-content-scrollbar:hover,
+.whiba-content-scrollbar.is-dragging {
+    width: 9px;
+    background-color: rgba(67, 86, 41, .75);
+}
+
+.fi-body .fi-sidebar {
+    height: 100vh;
+    height: 100dvh;
 }
 
 /* Slide-over panels that take a third of the screen (never narrower than a comfortable form). */

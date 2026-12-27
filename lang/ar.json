@@ -416,6 +416,7 @@
     "Rejected only": "المرفوض فقط",
     "Remaining": "المتبقي",
     "Repeat window (months)": "مدة التكرار (شهور)",
+    "Repetitions are counted within this period; if the employee does not repeat the violation during it, counting starts over.": "يُحسب التكرار خلال هذه المدة، وإذا لم يكرر الموظف المخالفة خلالها يبدأ العد من جديد.",
     "Request": "طلب",
     "Request #:id": "الطلب رقم :id",
     "Request Step": "مرحلة طلب",

@@ -20,7 +20,7 @@ class EmployeeAccountService
      */
     public function temporaryPassword(): string
     {
-        return Str::upper(Str::random(1)).Str::lower(Str::random(5)).random_int(10, 99).'!';
+        return chr(random_int(ord('A'), ord('Z'))).Str::lower(Str::random(5)).random_int(10, 99).'!';
     }
 
     /**
