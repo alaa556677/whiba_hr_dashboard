@@ -16,6 +16,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Pages\BasePage;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Assets\Css;
@@ -33,11 +34,12 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Livewire;
 use Throwable;
 
 /**
  * The admin dashboard at /admin, themed like the mobile app (spec 3):
- * white and olive green #435629, Cairo font, large rounded corners.
+ * olive green #435629 on white floating cards, IBM Plex Sans Arabic font, large rounded corners.
  */
 class AdminPanelProvider extends PanelProvider
 {
@@ -68,7 +70,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn (): View => view('filament.brand', ['name' => $this->brandName(), 'logoUrl' => $this->logoUrl()]))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.ico'))
-            ->font('Cairo')
+            ->font('IBM Plex Sans Arabic')
+            ->sidebarWidth('17rem')
             ->darkMode(false)
             ->defaultAvatarProvider(OliveAvatarProvider::class)
             ->colors([
@@ -95,6 +98,17 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            // The page renders before the layout around it, so its title is kept here for the top bar to show.
+            ->renderHook(PanelsRenderHook::PAGE_START, function (): string {
+                $page = Livewire::current();
+
+                if ($page instanceof BasePage) {
+                    request()->attributes->set('whiba.page_title', $page->getHeading());
+                }
+
+                return '';
+            })
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn (): View => view('filament.topbar-title'))
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): View => view('filament.language-switch'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.form-helpers'))
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn (): View => view('filament.sidebar-scroll'))
